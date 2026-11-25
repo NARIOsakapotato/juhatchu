@@ -470,7 +470,11 @@ table.iv-in select{width:auto;padding:4px 6px;font-size:13px}
 .ksw.show{display:flex}
 .ksw .lb{font-size:12px;color:var(--mute);font-weight:700}
 .ksw .seg button{padding:6px 14px}
-.ksw .seg button.on[data-m="imo"]{background:#c4652f}.ksw .seg button.on[data-m="paste"]{background:#2f6f8f}
+.ksw .seg button.on[data-m="imo"]{background:#c4652f}.ksw .seg button.on[data-m="kako"]{background:#8a6a14}
+body.pk .tab.on{color:#8a6a14;box-shadow:inset 0 -3px 0 #8a6a14}body.pk .imoonly{display:none}.kkt .r{text-align:right;white-space:nowrap}.kkt tr.cur td{background:#f6efd9}.kkt td,.kkt th{padding:7px 10px}.wkk2{display:grid;grid-template-columns:auto auto auto;gap:2px 16px;font-size:13px;margin-top:6px;justify-content:start}.wkk2 b{font-size:15px}.wkk2 .h{font-size:11.5px;color:var(--mute)}
+.ksw .seg button{white-space:nowrap}.ksw .seg .bd{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:999px;background:#c9831f;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}.ksw .seg .bd[hidden]{display:none}
+@media(max-width:600px){.ksw .seg{display:flex;flex-wrap:wrap;width:100%}.ksw .seg button{flex:1 1 auto;padding:8px 10px}}
+.sideband{border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f6efd9;border:1px solid #e0cf98;color:#5f4a0c}.sideband .fz{background:#8a6a14;color:#fff;border-radius:999px;padding:1px 9px;font-size:11px}.sideband.imo{background:#fbeee5;border-color:#ecc9b2;color:#7a3d18}.sideband.imo .fz{background:#c4652f}.ksw .seg button.on[data-m="paste"]{background:#2f6f8f}
 .ksw .hint{font-size:12px;color:var(--mute)}
 body.pm .tab.on{color:#2f6f8f;box-shadow:inset 0 -3px 0 #2f6f8f}
 body.pm #bdWeek,body.pm #bdForm{display:none!important}
@@ -598,7 +602,7 @@ body.pm .kshare{display:inline-block}
     <button class="grp" data-g="hist"><span class="gi">●</span>履歴・集計</button>
     <button class="grp" data-g="bill" id="grpBill" hidden><span class="gi">●</span>納品書・請求書</button>
   </div>
-  <div class="ksw" id="kSw"><span class="lb">受注の種類</span><span class="seg"><button class="on" data-m="imo">さつまいも</button><button data-m="paste">ペースト・ダイスカット<span class="bd" id="bdMg" hidden></span></button></span><span class="hint">顧客は共通／請求は上の「請求」へ</span></div>
+  <div class="ksw" id="kSw"><span class="lb">受注の種類</span><span class="seg"><button class="on" data-m="imo">青果<span class="bd" id="bdImo" hidden></span></button><button data-m="kako">けんぴ・焼酎・ポップコーン<span class="bd" id="bdKako" hidden></span></button><button data-m="paste">ペースト・ダイスカット<span class="bd" id="bdMg" hidden></span></button></span><span class="hint" id="kHint">顧客は共通／請求は上の「請求」へ</span></div>
   <div class="tabs" id="tabs">
   <button class="tab on" data-t="list" data-g="sales">一覧</button>
   <button class="tab" data-t="week" data-g="sales">週間<span class="bd" id="bdWeek" hidden></span></button>
@@ -626,6 +630,7 @@ body.pm .kshare{display:inline-block}
   <section class="card" id="akOut"></section>
 </div></div>
 <main class="wrap" id="v-list">
+  <div class="sbslot"></div>
   <div class="sumbar" id="lstSum"></div>
   <div class="row mb"><span class="dim">まとめ方</span><div class="seg" id="lstGrp"><button class="on" data-g="deliver">③納品日で</button><button data-g="ready">①用意日で（流通向け）</button></div>
     <input id="lstQ" type="search" placeholder="顧客名・No.・品目・「定期」で絞り込み" style="width:260px"></div>
@@ -634,6 +639,7 @@ body.pm .kshare{display:inline-block}
 </main>
 
 <main class="wrap" id="v-week" hidden>
+  <div class="sbslot"></div>
   <div class="wkhead">
     <div class="nav"><button class="btn sm" id="wkPrev">‹</button><b id="wkLabel"></b><button class="btn sm" id="wkNext">›</button><button class="btn sm" id="wkNow">今週</button></div>
     <span class="dim" style="margin-left:auto">カードを押すと詳細が開きます</span>
@@ -641,11 +647,12 @@ body.pm .kshare{display:inline-block}
   <div class="wkk" id="wkKpi"></div>
   <div id="tray"></div>
   <div class="wbw"><div class="wbd" id="wkBoard"></div>
-    <div class="wlg"><span><i class="sw" style="background:#d9a93a"></i>① 用意（倉庫で準備）</span><span><i class="sw" style="background:#4a7fbf"></i>② 発送手配</span><span><i class="sw" style="background:#5d8f4a"></i>③ 納品（客先着）</span><span>点線＝日程未定　「✓ 済」＝済（レーンの色）　赤枠＝遅れ</span><span><i class="sw" style="background:#9a4a2e"></i>④ 前週比（先週あって今週ない。薄い＝曜日がずれただけ）</span><span>曜日の下＝その日の用意kg（上限を超えると赤）</span></div></div>
+    <div class="wlg"><span><i class="sw" style="background:#d9a93a"></i>① 用意（倉庫で準備）</span><span><i class="sw" style="background:#4a7fbf"></i>② 発送手配</span><span><i class="sw" style="background:#5d8f4a"></i>③ 納品（客先着）</span><span>点線＝日程未定　「✓ 済」＝済（レーンの色）　赤枠＝遅れ</span><span><i class="sw" style="background:#9a4a2e"></i>④ 前週比（先週あって今週ない。薄い＝曜日がずれただけ）</span><span class="imoonly">曜日の下＝その日の用意kg（上限を超えると赤）</span></div></div>
   <div id="baro"></div>
 </main>
 
 <main class="wrap" id="v-new" hidden>
+  <div class="sbslot"></div>
   <div id="fEditBar" class="editbar" hidden></div>
   <div class="seg rseg" id="fView" hidden><button class="on" data-v="one">1件ずつ登録</button><button data-v="rep">定期をまとめて作成<span class="tag t-納品済" id="repBadge" hidden></span></button></div>
   <div id="fOne">
@@ -788,7 +795,7 @@ body.pm .kshare{display:inline-block}
   </section>
 </main>
 <main class="wrap" id="v-hist">
-  <div class="row mb" id="hPmRow"><span class="dim" style="font-weight:700">履歴</span><span class="seg" id="hPm"><button class="on" data-h="imo">さつまいも</button><button data-h="paste">ペースト・ダイスカット</button></span><span class="dim">（両方を同じ表には並べません）</span></div>
+  <div class="row mb" id="hPmRow"><span class="dim" style="font-weight:700">履歴</span><span class="seg" id="hPm"><button class="on" data-h="imo">青果</button><button data-h="kako">けんぴ・焼酎・ポップコーン</button><button data-h="paste">ペースト・ダイスカット</button></span><span class="dim">（同じ表には並べません）</span></div>
   <div class="kpis" id="hQuick"></div>
   <div class="row mb">
     <div class="seg" id="hMode"><button class="on" data-m="orders">受注ごと</button><button data-m="week">週集計</button><button data-m="month">月集計</button></div>
@@ -944,7 +951,7 @@ function build(d){RAW=d;trBuild(d);d.recurring=d.recurring||[];d.formInbox=d.for
       events:(evBy[r.NO]||[]).map(e=>({t:e['種別']||'',at:pdt(e['日時'])||new Date(),by:e['担当']||'',m:e['内容']||'',late:Number(e['遅れ日数'])||0,plan:pdt(e['予定日'])})).sort((a,b)=>a.at-b.at)};
   });
   REC=d.recurring.filter(r=>r.ID).map(r=>({id:String(r.ID),cust:String(r['顧客コード']),dow:splitPipe(r['曜日']).map(x=>'日月火水木金土'.indexOf(x)).filter(x=>x>=0),item:String(r['品目']||''),size:String(r['規格']||''),pack:PACK_ALIAS[r['荷姿']]||String(r['荷姿']||''),qty:Number(r['数量'])||0,unit:r['単位']||'kg',per:r['入数']===''||r['入数']===undefined?'':Number(r['入数']),method:r['配送方法']||'',carrier:r['運送会社']||'',note:r['申し送り']||'',from:String(r['開始']||'').slice(0,10),to:String(r['終了']||'').slice(0,10),on:r['有効']!==false&&String(r['有効']).toUpperCase()!=='FALSE',by:r['作成者']||''}));
-  buildMg(d);if(MGONLY()){PM='paste';document.body.classList.add('mgonly','pm')}
+  buildMg(d);if(MGONLY()){PM='paste';document.body.classList.add('mgonly','pm');document.body.classList.remove('pk')}
   $('userName').textContent=ME;if($('tabInv'))$('tabInv').hidden=!ivAllowed();if($('tabNh'))$('tabNh').hidden=!ivAllowed();if(typeof TAB!=='undefined'&&TAB)showGroup(tabGroup(TAB));
 }
 
@@ -986,7 +993,9 @@ const BAG_KG=0.55;// 袋詰1袋=550g（規格が350g入りなら350g）を kg換
 const bagKgOf=l=>/350/.test(String(l.size||''))?0.35:BAG_KG;
 const lineKg=l=>l.item!=='さつまいも'?0:l.unit==='kg'?l.qty:l.unit==='袋'?l.qty*bagKgOf(l):0;
 const imoKg=o=>o.lines.reduce((s,l)=>s+lineKg(l),0);
-const otherKg=o=>o.lines.filter(l=>l.item==='玉ねぎ').reduce((s,l)=>s+l.qty,0);
+/* 玉ねぎ：kg で数えるのは kg の明細だけ。1kg入りの袋・1玉単位は kg に足さず、単位ごとに出す（onionTxt） */
+const otherKg=o=>o.lines.filter(l=>l.item==='玉ねぎ'&&l.unit==='kg').reduce((s,l)=>s+l.qty,0);
+const onionTxt=os=>unitsTxt(os.map(o=>({lines:o.lines.filter(l=>l.item==='玉ねぎ')})));
 const kakoQty=o=>o.lines.filter(l=>(ITEMS.find(i=>i.name===l.item)||{}).cat==='加工品').reduce((s,l)=>s+l.qty,0);
 const naeQty=o=>o.lines.filter(l=>l.item==='苗').reduce((s,l)=>s+l.qty,0);
 const bagQty=o=>o.lines.filter(l=>l.unit==='袋'&&l.item==='さつまいも').reduce((s,l)=>s+l.qty,0);
@@ -995,8 +1004,8 @@ function basisDate(o,b){return b==='ship'?o.act.shipAt:b==='deliver'?o.deliver:o
 function workdaysBetween(from,to){const set=SETTINGS.workdays==='月〜金'?[1,2,3,4,5]:SETTINGS.workdays==='月〜日'?[0,1,2,3,4,5,6]:[1,2,3,4,5,6];let n=0;for(let d=d0(from);d<=d0(to);d=addD(d,1))if(set.includes(d.getDay()))n++;return n}
 function weekStats(mon){
   const sun=addD(mon,6);const inW=d=>d&&d0(d)>=mon&&d0(d)<=sun;
-  const shipped=ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&inW(o.deliver));
-  const planned=ORDERS.filter(o=>active(o)&&!o.act.shipAt&&inW(o.deliver));
+  const shipped=SORD().filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&inW(o.deliver));
+  const planned=SORD().filter(o=>active(o)&&!o.act.shipAt&&inW(o.deliver));
   const kg=shipped.reduce((s,o)=>s+imoKg(o),0);const plan=planned.reduce((s,o)=>s+imoKg(o),0);
   const sizes={};shipped.forEach(o=>o.lines.forEach(l=>{const k=lineKg(l),n=sizeOf(l);if(k)sizes[n]=(sizes[n]||0)+k}));
   return {mon,sun,shipped,planned,kg,plan,sizes,onion:shipped.reduce((s,o)=>s+otherKg(o),0),kako:shipped.reduce((s,o)=>s+kakoQty(o),0),nae:shipped.reduce((s,o)=>s+naeQty(o),0),bags:shipped.reduce((s,o)=>s+bagQty(o),0),boxes:shipped.reduce((s,o)=>s+(o.act.pieces||o.boxes),0),late:shipped.filter(isLate).length,count:shipped.length};
@@ -1006,13 +1015,13 @@ function weekStats(mon){
 let TAB='list';
 const GRP_LAST={sales:'list',ops:'shift',hist:'hist',bill:'nh'};
 function tabGroup(t){const b=document.querySelector(`.tab[data-t="${t}"]`);return b?b.dataset.g:'sales'}
-function showGroup(g){document.querySelectorAll('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===g));let n=0;document.querySelectorAll('.tab').forEach(b=>{let vis=b.dataset.g===g&&!((b.id==='tabInv'||b.id==='tabNh')&&!ivAllowed());if(vis&&b.dataset.t==='form'&&PM==='paste')vis=false;if(vis&&b.dataset.t==='mghist'&&!MGONLY())vis=false;if(vis&&b.dataset.t==='new'&&MGONLY())vis=false;/* 前山さんは登録しない（注文はオオサカポテトが登録して依頼する） */b.style.display=vis?'':'none';if(vis)n++});if(n<=1)$('tabs').setAttribute('data-one','');else $('tabs').removeAttribute('data-one');
+function showGroup(g){document.querySelectorAll('.grp').forEach(b=>b.classList.toggle('on',b.dataset.g===g));let n=0;document.querySelectorAll('.tab').forEach(b=>{let vis=b.dataset.g===g&&!((b.id==='tabInv'||b.id==='tabNh')&&!ivAllowed());if(vis&&b.dataset.t==='form'&&PM!=='imo')vis=false;if(vis&&b.dataset.t==='mghist'&&!MGONLY())vis=false;if(vis&&b.dataset.t==='new'&&MGONLY())vis=false;/* 前山さんは登録しない（注文はオオサカポテトが登録して依頼する） */b.style.display=vis?'':'none';if(vis)n++});if(n<=1)$('tabs').setAttribute('data-one','');else $('tabs').removeAttribute('data-one');
   $('grpBill').hidden=!ivAllowed();$('kSw').classList.toggle('show',g==='sales')}
 function switchTab(t){const back=t==='new'&&TAB!=='new'&&!switchTab.keep&&((F&&F.editNo)||(typeof MGF!=='undefined'&&MGF&&MGF.no));switchTab.keep=false;if(back)setTimeout(editAsk,0);if(MGONLY()&&!['list','week','cust','mghist'].includes(t))t='list';if(!MGONLY()&&t==='mghist')t='list';TAB=t;const g=tabGroup(t);GRP_LAST[g]=t;showGroup(g);try{localStorage.setItem('juhatchu_tab',t)}catch(e){}document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['list','week','new','form','cust','shift','bag','wash','hist','inv','nh','mg','trace'].forEach(v=>$('v-'+v).hidden=v!==t);render()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)switchTab(b.dataset.t)});
 $('grps').addEventListener('click',e=>{const b=e.target.closest('.grp');if(b)switchTab(GRP_LAST[b.dataset.g])});
-function render(){if(PM==='paste'&&tabGroup(TAB)==='sales'&&['list','week','new','cust','mghist'].includes(TAB)){renderBadge();const vv=$('v-'+TAB);if(vv)vv.hidden=true;mgRender();return}$('v-mg').hidden=true;$('v-'+TAB).hidden=false;if(TAB==='hist'){renderBadge();histWithPm();return}renderBadge();({list:renderList,week:renderWeek,new:renderForm,form:renderInbox,cust:renderCust,shift:renderShift,bag:renderBag,wash:renderWash,hist:renderHist,inv:renderInv,nh:renderNh,trace:renderTrace})[TAB]()}
-function renderBadge(){const n=ORDERS.filter(o=>o.status==='受注').length;$('bdWeek').hidden=!n;$('bdWeek').textContent=n;const f=fiOpenN();$('bdForm').hidden=!f;$('bdForm').textContent=f;const gs=n+f+mgUnseen();{const m=mgUnseen();$('bdMg').hidden=!m;$('bdMg').textContent=m}$('bdGsales').hidden=!gs||tabGroup(TAB)==='sales';$('bdGsales').textContent=gs}
+function render(){if(PM==='paste'&&tabGroup(TAB)==='sales'&&['list','week','new','cust','mghist'].includes(TAB)){renderBadge();const vv=$('v-'+TAB);if(vv)vv.hidden=true;mgRender();return}$('v-mg').hidden=true;$('v-'+TAB).hidden=false;document.querySelectorAll('.sbslot').forEach(e=>{e.innerHTML=sideBand()});if(TAB==='hist'){renderBadge();histWithPm();return}renderBadge();({list:renderList,week:renderWeek,new:renderForm,form:renderInbox,cust:renderCust,shift:renderShift,bag:renderBag,wash:renderWash,hist:renderHist,inv:renderInv,nh:renderNh,trace:renderTrace})[TAB]()}
+function renderBadge(){const nI=ORDERS.filter(o=>o.status==='受注'&&sideOf(o)==='imo').length,nK=ORDERS.filter(o=>o.status==='受注'&&sideOf(o)==='kako').length;const n=PM==='kako'?nK:nI;{const bi=$('bdImo'),bk=$('bdKako');bi.hidden=!nI||PM==='imo';bi.textContent=nI;bk.hidden=!nK||PM==='kako';bk.textContent=nK}$('bdWeek').hidden=!n;$('bdWeek').textContent=n;const f=fiOpenN();$('bdForm').hidden=!f;$('bdForm').textContent=f;const gs=nI+nK+f+mgUnseen();{const m=mgUnseen();$('bdMg').hidden=!m;$('bdMg').textContent=m}$('bdGsales').hidden=!gs||tabGroup(TAB)==='sales';$('bdGsales').textContent=gs}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||2200)}
 
 /* ===== 一覧 ===== */
@@ -1024,7 +1033,9 @@ const stepDate=o=>{const s=stepOf(o);return s==='sched'?o.readySug:s==='ready'?(
 const lateOf=o=>active(o)&&diffD(stepDate(o),TODAY)<0;
 const soonOf=o=>active(o)&&!lateOf(o)&&o.status==='受注'&&diffD(o.readySug,TODAY)<=1;
 const whenTxt=d=>{const n=diffD(d,TODAY);return n===0?'今日':n===1?'明日':n<0?`${-n}日遅れ`:`あと${n}日`};
-const qtyMain=o=>o.lines.length===1?`${fmt(o.lines[0].qty)} ${o.lines[0].unit}`:`${fmt(o.kg)} kg`;
+/* 単位ごとの合計（40 袋・6 本）。けんぴ等は kg で数えない */
+const unitsTxt=os=>{const u={};os.forEach(o=>o.lines.forEach(l=>{if(l.qty)u[l.unit]=(u[l.unit]||0)+l.qty}));return Object.keys(u).map(k=>fmt(u[k])+' '+k).join('・')};
+const qtyMain=o=>o.lines.length===1?`${fmt(o.lines[0].qty)} ${o.lines[0].unit}`:o.cat==='加工品'?(unitsTxt([o])||'—'):`${fmt(o.kg)} kg`;
 const qtySub=o=>o.lines.length>1?`${o.lines.length}明細${o.boxes?'・'+o.boxes+'箱':''}`:`${o.boxes?o.boxes+'箱':'バラ'}${o.lines[0]&&o.lines[0].unit==='袋'&&o.kg?'・約'+fmt(Math.round(o.kg))+'kg':''}`;
 const itemsTxt=o=>o.lines.map(l=>`${l.item} ${l.size}`).join('／');
 const LST_F=[
@@ -1057,7 +1068,7 @@ function lstRow(o){const c=custOf(o.cust);const ds=dispStatus(o);
    <div class="stp">${stepSeg(o,'ready')}${stepSeg(o,'ship')}${stepSeg(o,'deliver')}</div>
    <div class="lact"><span class="tag t-${ds}">${ds==='受注'?'日程未定':ds}</span>${lstAct(o)}</div></div>`}
 function renderList(){
-  const act=ORDERS.filter(active);
+  const act=SORD().filter(active);
   $('lstSum').innerHTML=LST_F.map(([k,l,cls,fn])=>`<button class="sb ${cls} ${lstF===k?'on':''}" data-f="${k}"><small>${l}</small><b>${act.filter(fn).length}</b></button>`).join('');
   const fn=LST_F.find(f=>f[0]===lstF)[3];const q=$('lstQ').value.trim();
   const list=act.filter(fn).filter(o=>!q||(custOf(o.cust).name+o.no+itemsTxt(o)+o.kind).includes(q));
@@ -1070,7 +1081,7 @@ function renderList(){
     const title=k==='past'?(lstG==='deliver'?'納品日を過ぎている':'用意日を過ぎている'):k==='later'?'来週以降':k==='readydone'?'用意済み（発送・納品待ち）':(k===ymd(TODAY)?'今日 ':diffD(new Date(k),TODAY)===1?'明日 ':'')+mdw(new Date(k+'T00:00:00'));
     const cls=k==='past'?'past':k===ymd(TODAY)?'today':'';
     const lim=k==='later'&&!lstOpen.has(k)?3:999;const shown=os.slice(0,lim);
-    return `<div class="lgrp"><div class="lgh ${cls}"><b>${title}</b><span class="dim">${os.length}件</span><span class="tot">${lstG==='deliver'?'納品':'用意'}${kg?`　さつまいも <b>${fmt(kg)}</b> kg`:''}${bags?`　袋詰 <b>${fmt(bags)}</b> 袋`:''}</span></div>${shown.map(lstRow).join('')}${os.length>shown.length?`<button class="lmore" data-open="${k}">残り ${os.length-shown.length} 件を表示</button>`:''}</div>`}).join('')||'<div class="lgrp" style="padding:16px"><span class="dim">該当なし</span></div>';
+    return `<div class="lgrp"><div class="lgh ${cls}"><b>${title}</b><span class="dim">${os.length}件</span><span class="tot">${lstG==='deliver'?'納品':'用意'}${PM==='kako'?(unitsTxt(os)?`　<b>${unitsTxt(os)}</b>`:''):`${kg?`　さつまいも <b>${fmt(kg)}</b> kg`:''}${bags?`　袋詰 <b>${fmt(bags)}</b> 袋`:''}`}</span></div>${shown.map(lstRow).join('')}${os.length>shown.length?`<button class="lmore" data-open="${k}">残り ${os.length-shown.length} 件を表示</button>`:''}</div>`}).join('')||'<div class="lgrp" style="padding:16px"><span class="dim">該当なし</span></div>';
 }
 $('lstSum').onclick=e=>{const b=e.target.closest('[data-f]');if(b){lstF=b.dataset.f;renderList()}};
 $('lstGrp').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;lstG=b.dataset.g;[...$('lstGrp').children].forEach(x=>x.classList.toggle('on',x===b));renderList()};
@@ -1235,6 +1246,7 @@ function openCancel(o){
 let wkOff=0;const wkShowDone=new Set();
 $('wkPrev').onclick=()=>{wkOff--;renderWeek()};$('wkNext').onclick=()=>{wkOff++;renderWeek()};$('wkNow').onclick=()=>{wkOff=0;renderWeek()};
 function renderBaro(){
+  if(PM==='kako'){$('baro').innerHTML='';return}   // さつまいもの週目標・kg はけんぴ等のページには出さない
   const mon=monday(TODAY);const W=weekStats(mon);const T=SETTINGS.targetKg;
   const pct=Math.round(W.kg/T*100);const pct2=Math.round((W.kg+W.plan)/T*100);
   const wdAll=workdaysBetween(mon,addD(mon,6));const wdDone=workdaysBetween(mon,TODAY);const pace=T/wdAll*wdDone;
@@ -1242,8 +1254,8 @@ function renderBaro(){
   const short=Math.max(0,T-W.kg-W.plan);
   const last=weekStats(addD(mon,-7));const avg4=[1,2,3,4].map(i=>weekStats(addD(mon,-7*i)).kg);const best=Math.max(...avg4);
   const days=[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i);const isT=ymd(d)===ymd(TODAY);const past=d<d0(TODAY);
-    const done=ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&ymd(o.deliver)===ymd(d)).reduce((s,o)=>s+imoKg(o),0);
-    const plan=ORDERS.filter(o=>active(o)&&!o.act.shipAt&&ymd(o.deliver)===ymd(d)).reduce((s,o)=>s+imoKg(o),0);
+    const done=SORD().filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&ymd(o.deliver)===ymd(d)).reduce((s,o)=>s+imoKg(o),0);
+    const plan=SORD().filter(o=>active(o)&&!o.act.shipAt&&ymd(o.deliver)===ymd(d)).reduce((s,o)=>s+imoKg(o),0);
     return {d,isT,past,done,plan}});
   let cum=0;const dayHtml=days.map(x=>{cum+=x.done+x.plan;const mx=1000;return `<div class="day ${x.isT?'today':x.past?'past':'fut'}"><div class="d"><span>${'月火水木金土日'[(x.d.getDay()+6)%7]} ${md(x.d)}</span><span class="dim">${x.isT?'今日':x.past?'実績':'予定'}</span></div>
     <div class="kg ${!x.done&&!x.isT&&!x.past?'plan':''}">${x.done?fmt(x.done)+' kg':x.plan?'<span class="plan" style="color:var(--mute)">'+fmt(x.plan)+' kg</span>':'—'}${x.done&&x.plan?`<span class="dim"> ＋予定 ${fmt(x.plan)}</span>`:''}</div><div class="cum">累計 ${t(cum)}</div>
@@ -1295,7 +1307,7 @@ function renderTray(pend){
       return `<div class="trg"><div class="trgh"><label><input type="checkbox" data-g="${k}" ${all?'checked':''} ${!all&&some?'data-ind="1"':''}> ${title}</label><span class="dim">${os.length}件</span></div>
        <div class="tcs">${os.map(o=>{const lt=diffD(o.readySug,TODAY)<0;return `<div class="tc ${lt?'late':''} ${traySel.has(o.no)?'on':''}"><label><input type="checkbox" data-o="${o.no}" ${traySel.has(o.no)?'checked':''}><span class="d">③${mdw(o.deliver)}</span>${k==='S'?`　<b>${esc(custOf(o.cust).name)}</b> ${qtyMain(o)}`:''}${lt?' <span class="d">用意日を過ぎた</span>':''}</label><button class="btn sm" data-s="${o.no}">決める</button></div>`}).join('')}</div></div>`}).join('')}</div>
     </div>
-    <div class="trbar" ${so.length?'':'hidden'}><span><b>${so.length}</b> 件選択中　<span class="dim">約 ${fmt(so.reduce((s,o)=>s+o.kg,0))} kg</span></span><button class="btn sm" data-x="clr">選択を外す</button><button class="btn acc" data-x="go">まとめて日程を決める →</button></div>`;
+    <div class="trbar" ${so.length?'':'hidden'}><span><b>${so.length}</b> 件選択中　<span class="dim">${PM==='kako'?unitsTxt(so):'約 '+fmt(so.reduce((s,o)=>s+o.kg,0))+' kg'}</span></span><button class="btn sm" data-x="clr">選択を外す</button><button class="btn acc" data-x="go">まとめて日程を決める →</button></div>`;
   $('tray').querySelectorAll('[data-ind]').forEach(x=>x.indeterminate=true);
   $('v-week').style.paddingBottom=so.length?'80px':'';
 }
@@ -1347,8 +1359,8 @@ function openBulkSched(){
 let GAP_ALL=false;// false＝定期・よく来る顧客だけ（先週を含む直近4週のうち2週以上）　true＝スポットも全部
 function weekGaps(mon,all=GAP_ALL){
   const pm=addD(mon,-7);const inW=(d,m)=>d&&d0(d)>=m&&d0(d)<=addD(m,6);const wd=d=>(d.getDay()+6)%7;
-  const prev=ORDERS.filter(o=>o.status!=='キャンセル'&&inW(o.deliver,pm));const cur=ORDERS.filter(o=>inW(o.deliver,mon));
-  const reg=c=>prev.some(o=>o.cust===c&&o.kind==='定期')||[0,1,2,3].filter(i=>ORDERS.some(o=>o.cust===c&&o.status!=='キャンセル'&&inW(o.deliver,addD(pm,-7*i)))).length>=2;
+  const prev=SORD().filter(o=>o.status!=='キャンセル'&&inW(o.deliver,pm));const cur=SORD().filter(o=>inW(o.deliver,mon));
+  const reg=c=>prev.some(o=>o.cust===c&&o.kind==='定期')||[0,1,2,3].filter(i=>SORD().some(o=>o.cust===c&&o.status!=='キャンセル'&&inW(o.deliver,addD(pm,-7*i)))).length>=2;
   const byC={};prev.forEach(o=>(byC[o.cust]=byC[o.cust]||[]).push(o));let hid=0;
   Object.keys(byC).forEach(c=>{if(!all&&!reg(c)){hid++;delete byC[c]}});
   const byDay=[[],[],[],[],[],[],[]];let n=0,kg=0,kako=0;const dkg=[0,0,0,0,0,0,0];
@@ -1367,12 +1379,13 @@ function weekGaps(mon,all=GAP_ALL){
 function renderWeek(){
   const mon=addD(monday(TODAY),wkOff*7),sun=addD(mon,6);const W=weekStats(mon);const T=SETTINGS.targetKg;
   $('wkLabel').textContent=`${md(mon)}（月）〜 ${md(sun)}（日）`;
-  const pend=ORDERS.filter(o=>o.status==='受注').sort((a,b)=>a.deliver-b.deliver);
-  const lateN=ORDERS.filter(lateOf).length;
+  const pend=SORD().filter(o=>o.status==='受注').sort((a,b)=>a.deliver-b.deliver);
+  const lateN=SORD().filter(lateOf).length;
   const p1=Math.min(100,W.kg/T*100),p2=Math.min(100,(W.kg+W.plan)/T*100);
-  const ucs=ORDERS.filter(o=>unconf(o)&&d0(o.deliver)>=mon&&d0(o.deliver)<=sun).sort((a,b)=>a.deliver-b.deliver||a.no.localeCompare(b.no));const ucKg=ucs.reduce((s,o)=>s+imoKg(o),0);
-  $('wkKpi').innerHTML=`<div class="card wkp"><small>この週の出荷（さつまいも・納品日ベース）</small><div class="big">${(W.kg/1000).toFixed(2)}<span> t 実績</span>　${((W.kg+W.plan)/1000).toFixed(2)}<span> t 予定込み ／ 目標 ${(T/1000).toFixed(1)} t</span></div><div class="km"><i style="width:${p1}%"></i><u style="left:${p1}%;width:${Math.max(0,p2-p1)}%"></u></div><div class="dim">達成 ${Math.round(W.kg/T*100)}%（予定込み ${Math.round((W.kg+W.plan)/T*100)}%${ucKg?`、うち未確定 ${(ucKg/1000).toFixed(2)} t`:''}）　発送手配済にした分が実績。詳しい内訳は一番下</div></div>
-    <div class="card wkp uck"><small>未確定（定期の事前登録）</small><div class="big" style="color:${ucs.length?'#8a5a12':'inherit'}">${ucs.length}<span> 件</span>${ucKg?`<span>　${fmt(Math.round(ucKg))} kg</span>`:''}</div><div class="dim">${ucs.length?'発注を受けたら確定にする':'この週はすべて確定済み'}</div>${ucs.length?'<button class="btn sm" id="ucBulk" style="margin-top:6px">まとめて確定…</button>':''}</div>
+  const ucs=SORD().filter(o=>unconf(o)&&d0(o.deliver)>=mon&&d0(o.deliver)<=sun).sort((a,b)=>a.deliver-b.deliver||a.no.localeCompare(b.no));const ucKg=ucs.reduce((s,o)=>s+imoKg(o),0);
+  const kk=PM==='kako';
+  $('wkKpi').innerHTML=(kk?`<div class="card wkp"><small>この週の出荷（けんぴ・焼酎・ポップコーン・納品日ベース）</small><div class="big">${W.shipped.length}<span> 件 出荷済</span>　${W.planned.length}<span> 件 これから</span></div>${(()=>{const a=kakoAgg(W.shipped),b=kakoAgg(W.planned);const ks=kakoKeys().filter(k=>a[k]||b[k]);return ks.length?`<div class="wkk2"><span class="h">商品</span><span class="h">出荷済</span><span class="h">これから</span>${ks.map(k=>{const [n,u]=k.split('|');return `<span>${esc(n)}</span><span><b>${fmt(a[k]||0)}</b> ${esc(u)}</span><span class="dim">${b[k]?'＋'+fmt(b[k])+' '+esc(u):'—'}</span>`}).join('')}</div>`:'<div class="dim">この週の出荷はまだありません</div>'})()}<div class="dim" style="margin-top:4px">発送手配済にした分が出荷済。週・月ごとの推移は「履歴・集計」へ</div></div>`:`<div class="card wkp"><small>この週の出荷（さつまいも・納品日ベース）</small><div class="big">${(W.kg/1000).toFixed(2)}<span> t 実績</span>　${((W.kg+W.plan)/1000).toFixed(2)}<span> t 予定込み ／ 目標 ${(T/1000).toFixed(1)} t</span></div><div class="km"><i style="width:${p1}%"></i><u style="left:${p1}%;width:${Math.max(0,p2-p1)}%"></u></div><div class="dim">達成 ${Math.round(W.kg/T*100)}%（予定込み ${Math.round((W.kg+W.plan)/T*100)}%${ucKg?`、うち未確定 ${(ucKg/1000).toFixed(2)} t`:''}）　発送手配済にした分が実績。詳しい内訳は一番下</div>${onionTxt(W.shipped)||onionTxt(W.planned)?`<div style="margin-top:6px;font-size:13px"><b>玉ねぎ</b>　出荷済 <b>${onionTxt(W.shipped)||'—'}</b>　<span class="dim">これから ${onionTxt(W.planned)||'—'}</span></div>`:''}</div>`)+`
+    <div class="card wkp uck"><small>未確定（定期の事前登録）</small><div class="big" style="color:${ucs.length?'#8a5a12':'inherit'}">${ucs.length}<span> 件</span>${ucKg&&!kk?`<span>　${fmt(Math.round(ucKg))} kg</span>`:''}</div><div class="dim">${ucs.length?'発注を受けたら確定にする':'この週はすべて確定済み'}</div>${ucs.length?'<button class="btn sm" id="ucBulk" style="margin-top:6px">まとめて確定…</button>':''}</div>
     <div class="card wkp"><small>日程未定</small><div class="big" style="color:${pend.length?'#8a5a00':'inherit'}">${pend.length}<span> 件</span></div><div class="dim">下の黄色い欄で日程を決める</div></div>
     <div class="card wkp"><small>遅れ・要確認</small><div class="big" style="color:${lateN?'var(--bad)':'inherit'}">${lateN}<span> 件</span></div><div class="dim">赤い枠のカード</div></div>`;
   renderTray(pend);
@@ -1382,9 +1395,9 @@ function renderWeek(){
     ['l1','① 用意','倉庫で準備',o=>o.act.readyAt||o.readyFix,o=>!!o.act.readyAt],
     ['l2','② 発送','集荷・配達',o=>o.act.shipAt||o.shipFix,o=>!!o.act.shipAt],
     ['l3','③ 納品','客先着',o=>o.deliver,o=>o.status==='納品済']];
-  const live=ORDERS.filter(o=>o.status!=='キャンセル');
-  let h='<div class="wbh"></div>'+days.map(d=>{const kg=readyKgOn(d);const un=ORDERS.filter(o=>o.status==='受注'&&ymd(o.readySug)===ymd(d)).reduce((s,o)=>s+o.kg,0);const tdy=ymd(d)===ymd(TODAY);const hol=HOLIDAYS[ymd(d)];
-    return `<div class="wbh ${tdy?'today':''}"><b ${hol||d.getDay()===0?'style="color:var(--bad)"':''}>${tdy?'今日 ':''}${mdw(d)}</b>${hol?`<span class="dim">${esc(hol)}</span>`:''}<div class="wcap ${kg>CAP?'over':''}">用意 ${fmt(kg)} / ${CAP}kg${un?`<span class="dim">（未定 +${fmt(un)}）</span>`:''}<div class="km"><i style="width:${Math.min(100,kg/CAP*100)}%"></i></div></div></div>`}).join('');
+  const live=SORD().filter(o=>o.status!=='キャンセル');
+  let h='<div class="wbh"></div>'+days.map(d=>{const kg=readyKgOn(d);const un=SORD().filter(o=>o.status==='受注'&&ymd(o.readySug)===ymd(d)).reduce((s,o)=>s+o.kg,0);const tdy=ymd(d)===ymd(TODAY);const hol=HOLIDAYS[ymd(d)];
+    return `<div class="wbh ${tdy?'today':''}"><b ${hol||d.getDay()===0?'style="color:var(--bad)"':''}>${tdy?'今日 ':''}${mdw(d)}</b>${hol?`<span class="dim">${esc(hol)}</span>`:''}<div class="wcap ${kg>CAP?'over':''}" ${kk?'hidden':''}>用意 ${fmt(kg)} / ${CAP}kg${un?`<span class="dim">（未定 +${fmt(un)}）</span>`:''}<div class="km"><i style="width:${Math.min(100,kg/CAP*100)}%"></i></div></div></div>`}).join('');
   lanes.forEach(([cls,lbl,sub,dateOf,isDone])=>{
     h+=`<div class="wln ${cls}">${lbl}<span>${sub}</span></div>`;
     days.forEach((d,di)=>{
@@ -1395,8 +1408,8 @@ function renderWeek(){
         return `<button class="wbc ${cls}c ${dn?'done':''} ${late?'late':''} ${un?'un':''} ${cls==='l3'&&unconf(o)?'uc':''}" data-no="${o.no}">${cls==='l3'?ucTag(o):''}<b>${esc(custOf(o.cust).name)}</b><span class="qq">${qtyMain(o)}${late?`　<em>${md(x)}予定</em>`:''}</span></button>`}).join('')}</div>`})});
   // ④ 前週比：先週あって今週ない注文（同じ顧客・同じ曜日で照合。曜日がずれただけの分は薄く表示）
   const gp=weekGaps(mon);
-  h+=`<div class="wln l4">④ 前週比<span>先週あって<br>今週ない</span>${gp.n?`<em>${gp.n}件</em><b class="gpk">計 ${fmt(Math.round(gp.kg))} kg</b>${gp.kako?`<b class="gpk">＋加工品 ${fmt(gp.kako)}</b>`:''}`:''}<button class="gpt" id="gpAll">${GAP_ALL?'定期・常連だけ':'スポットも表示'}</button>${!GAP_ALL&&gp.hid?`<span class="gph">スポットのみの${gp.hid}社は非表示</span>`:''}</div>`;
-  days.forEach((d,di)=>{h+=`<div class="wcl l4c">${gp.dkg[di]?`<div class="gpd">抜け ${fmt(Math.round(gp.dkg[di]))} kg</div>`:''}${gp.byDay[di].map(g=>{const nm=esc(custOf(g.p.cust).name);const q='先週 '+qtyMain(g.p);
+  h+=`<div class="wln l4">④ 前週比<span>先週あって<br>今週ない</span>${gp.n?`<em>${gp.n}件</em>${kk?'':`<b class="gpk">計 ${fmt(Math.round(gp.kg))} kg</b>`}${gp.kako?`<b class="gpk">＋加工品 ${fmt(gp.kako)}</b>`:''}`:''}<button class="gpt" id="gpAll">${GAP_ALL?'定期・常連だけ':'スポットも表示'}</button>${!GAP_ALL&&gp.hid?`<span class="gph">スポットのみの${gp.hid}社は非表示</span>`:''}</div>`;
+  days.forEach((d,di)=>{h+=`<div class="wcl l4c">${gp.dkg[di]&&!kk?`<div class="gpd">抜け ${fmt(Math.round(gp.dkg[di]))} kg</div>`:''}${gp.byDay[di].map(g=>{const nm=esc(custOf(g.p.cust).name);const q='先週 '+qtyMain(g.p);
     if(g.k==='none')return `<button class="wbc gp" data-no="${g.p.no}" title="先週の注文 ${g.p.no} を開く"><b>${nm}</b><span class="qq">${q}</span><em>今週 注文なし</em></button>`;
     if(g.k==='cancel')return `<button class="wbc gx" data-no="${g.o.no}"><b>${nm}</b><span class="qq">${q}</span><em>今週はキャンセル${g.why?'（'+esc(g.why)+'）':''}</em></button>`;
     return `<button class="wbc gm" data-no="${g.o.no}"><b>${nm}</b><span class="qq">${q}</span><em>→ ${mdw(g.o.deliver)}にあり</em></button>`}).join('')}</div>`});
@@ -1408,7 +1421,7 @@ function renderWeek(){
 /* ===== 登録 ===== */
 let F={cat:'青果',item:'さつまいも',lines:[],cust:null,editNo:null,mode:'pick',reg:'継続'};
 function newLine(){const it=ITEMS.find(i=>i.name===F.item);return {item:it.name,size:it.sizes[0],pack:it.packs[0].n,qty:'',per:''}}
-function resetForm(){F={kind:'',cat:'青果',item:'さつまいも',lines:[],cust:null,editNo:null,mode:'pick',reg:'継続'};$('fCustQ').value='';$('fRecTo').value='';$('fRecDowW').innerHTML='';$('fRecFut').checked=false;$('fRecOpt').hidden=true;['nName','nTel','nZip','nAttn','nAddr','nHours','nClosed','fAlt'].forEach(i=>$(i).value='');$('fAltOn').checked=false;$('fAlt').hidden=true;$('fNote').value='';$('fRepOn').checked=false;$('fRepOpt').hidden=true;$('fRepTo').value='';$('fRepFrom').value='';$('fMethod').selectedIndex=0;$('fDeliver').value='';F.carrierTouched=false;}
+function resetForm(){const c0=PM==='kako'?'加工品':'青果';F={kind:'',cat:c0,item:sideFirst(c0),lines:[],cust:null,editNo:null,mode:'pick',reg:'継続'};$('fCustQ').value='';$('fRecTo').value='';$('fRecDowW').innerHTML='';$('fRecFut').checked=false;$('fRecOpt').hidden=true;['nName','nTel','nZip','nAttn','nAddr','nHours','nClosed','fAlt'].forEach(i=>$(i).value='');$('fAltOn').checked=false;$('fAlt').hidden=true;$('fNote').value='';$('fRepOn').checked=false;$('fRepOpt').hidden=true;$('fRepTo').value='';$('fRepFrom').value='';$('fMethod').selectedIndex=0;$('fDeliver').value='';F.carrierTouched=false;}
 /* 2026/11/9 編集中の取り違え防止：①編集中は上に大きく出す ③編集中は新規顧客を選べない・顧客を変えるときは確認 */
 function editGuard(){const bar=$('fEditBar'),lock=$('fCustLock'),mode=$('fMode');
   if(!F.editNo){bar.hidden=true;lock.hidden=true;mode.hidden=false;$('fCustQ').disabled=false;return}
@@ -1447,8 +1460,10 @@ function renderForm(){
   if(!$('fRepDow'))$('fRepDowW').innerHTML=dowPick('fRepDow',[]);$('fRepBox').hidden=true;$('fKind').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===F.kind));recShow();repBadge();if(FV==='rep')renderRep();
   if(!$('fDeliver').value)$('fDeliver').value=ymd(addD(TODAY,3));if(!$('fSales').value)$('fSales').value=ME;
   if(!ITEMS.length){toast('品目マスタが空です');return}if(!ITEMS.find(i=>i.name===F.item)){F.item=(ITEMS.find(i=>i.cat===F.cat)||ITEMS[0]).name;F.cat=ITEMS.find(i=>i.name===F.item).cat}
+  /* ページに合わない品目のまま開いたとき：新しい登録ならこのページの品目に直す。編集の途中なら、その注文のページに合わせる */
+  {const want=F.cat==='加工品'?'kako':'imo';if(PM!=='paste'&&want!==PM){if(F.editNo){PM=want;try{localStorage.setItem('juhatchu_pm',PM)}catch(e){}document.body.classList.toggle('pk',PM==='kako');$('kSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===PM));renderBadge()}else{F.cat=sideCats(PM)[0]||F.cat;F.item=sideFirst(F.cat);F.lines=[]}}}
   if(!F.lines.length)F.lines=[newLine()];
-  $('fCats').innerHTML=[...new Set(ITEMS.map(i=>i.cat))].map(c=>`<button class="${F.cat===c?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('fCats').innerHTML=sideCats(PM==='kako'?'kako':'imo').map(c=>`<button class="${F.cat===c?'on':''}" data-c="${c}">${c}</button>`).join('');
   $('fCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){F.cat=b.dataset.c;F.item=ITEMS.find(i=>i.cat===F.cat).name;F.lines=[newLine()];renderForm()}};
   $('fItems').innerHTML=ITEMS.filter(i=>i.cat===F.cat).map(i=>`<button class="${F.item===i.name?'on':''}" data-i="${i.name}">${i.name}</button>`).join('');
   $('fItems').onclick=e=>{const b=e.target.closest('[data-i]');if(b){F.item=b.dataset.i;F.lines.push(newLine());renderForm()}};
@@ -1466,7 +1481,9 @@ function renderForm(){
   $('fLines').onclick=e=>{const b=e.target.closest('[data-del]');if(b){F.lines.splice(b.dataset.del,1);renderForm()}};
   $('fAddLine').onclick=()=>{F.lines.push(newLine());renderForm()};
   const kg=F.lines.reduce((s,l)=>s+lineKg(line(l.item,l.size,l.pack,Number(l.qty)||0,l.per)),0);
-  $('fSum').innerHTML=`合計 <b>${fmt(Math.round(kg))} kg</b>${F.lines.some(l=>(ITEMS.find(x=>x.name===l.item).packs.find(p=>p.n===l.pack)||{}).u==='袋')?'（袋詰は袋数×1袋の重さで換算）':''}　${F.lines.length}明細<br><span class="dim">規格：極小／小／中／大／傷／奇形（細かいg指定は申し送りへ）。袋詰は規格の代わりに1袋の重さ（550g入り／350g入り）を選ぶ。箱数と数量はどちらを入れても片方が自動で入る（10kg箱（バラ）＝10kg、10kg箱（袋詰）は1箱18袋が基本・袋数は変えられる）。イフコンテナ（袋詰）は1コンテナ18袋が基本、袋数は変えられる。野菜コンテナ（バラ）は1カゴ20kgが基本、kgは変えられる。合計の袋数を直接入れてもよい</span>`;
+  const imoN=F.lines.filter(l=>l.item==='さつまいも').length;const othTxt=unitsTxt([{lines:F.lines.filter(l=>l.item!=='さつまいも').map(l=>line(l.item,l.size,l.pack,Number(l.qty)||0,l.per))}]);
+  if(!imoN){$('fSum').innerHTML=`合計 <b>${othTxt||'—'}</b>　${F.lines.length}明細<br><span class="dim">${PM==='kako'?'箱・ケースの数を入れると、袋・本の数が自動で入る。バラは数を直接入れる。セットの中身は申し送りへ':'玉ねぎ：10kgダンボール・野菜コンテナは箱数を入れると kg が自動で入る。イフコンテナは玉の数、1kg入りビニール袋は袋の数を入れる'}</span>`}
+  else $('fSum').innerHTML=`合計 <b>${fmt(Math.round(kg))} kg</b>${othTxt?`（さつまいも）＋ <b>${othTxt}</b>`:''}${F.lines.some(l=>(ITEMS.find(x=>x.name===l.item).packs.find(p=>p.n===l.pack)||{}).u==='袋')?'（袋詰は袋数×1袋の重さで換算）':''}　${F.lines.length}明細<br><span class="dim">規格：極小／小／中／大／傷／奇形（細かいg指定は申し送りへ）。袋詰は規格の代わりに1袋の重さ（550g入り／350g入り）を選ぶ。箱数と数量はどちらを入れても片方が自動で入る（10kg箱（バラ）＝10kg、10kg箱（袋詰）は1箱18袋が基本・袋数は変えられる）。イフコンテナ（袋詰）は1コンテナ18袋が基本、袋数は変えられる。野菜コンテナ（バラ）は1カゴ20kgが基本、kgは変えられる。合計の袋数を直接入れてもよい</span>`;
   const q=$('fCustQ').value.trim();
   // 入力した名前が選択中の顧客と違えば選択を外す（前に選んだ顧客のまま登録されるのを防ぐ）
   if(F.cust&&custOf(F.cust)&&custOf(F.cust).name!==q)F.cust=null;
@@ -2128,25 +2145,26 @@ function quickStrip(){
   $('hQuick').innerHTML=k('今週 出荷',tw.kg,`${md(tw.mon)}〜　目標比 ${Math.round(tw.kg/SETTINGS.targetKg*100)}%`,'hi')+k('先週 出荷',lw.kg,`${md(lw.mon)}〜${md(lw.sun)}`)+k('今月 出荷',tm,`${M+1}月（進行中）`)+k('先月 出荷',lm,`${((M+11)%12)+1}月`)+(()=>{const g={};ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&o.deliver.getMonth()===M&&o.deliver.getFullYear()===Y).forEach(o=>o.lines.forEach(l=>{const k=lineKg(l),n=l.size||'規格なし';if(k)g[n]=(g[n]||0)+k}));const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return `<div class="kpi"><small>今月いちばん出た規格</small><b style="font-size:18px">${top?top[0]:'—'}</b><span class="dim"><br>${top?fmt(top[1])+'kg（'+Math.round(top[1]/Object.values(g).reduce((a,b)=>a+b,0)*100)+'%）':''}　規格別は週集計／月集計へ</span></div>`})();
 }
 function renderHist(){
-  quickStrip();
+  const kk=MH_PM==='kako';$('hQuick').style.display=kk?'none':'';if(!kk)quickStrip();
   $('hMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===H.mode));$('hBasis').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===H.basis));
   $('hLabel').textContent=`${H.ym.getFullYear()}年${H.ym.getMonth()+1}月`;
   $('hFilterRow').hidden=H.mode!=='orders';
-  if(H.mode==='orders')return histOrders();if(H.mode==='week')return histWeek();return histMonth();
+  if(H.mode==='orders')return histOrders();if(kk)return histKako(H.mode);if(H.mode==='week')return histWeek();return histMonth();
 }
 function histOrders(){
-  $('hChips').innerHTML=[['all','すべて'],['青果','青果'],['加工品','加工品'],['種苗','種苗']].map(([k,l])=>`<button class="chip ${H.cat===k?'on':''}" data-c="${k}">${l}</button>`).join('')+`<button class="chip late ${H.late?'on':''}" data-x="late">遅れあり</button><button class="chip ${H.cancel?'on':''}" data-x="cancel">キャンセル含む</button>`;
+  const kk=MH_PM==='kako';if(kk||H.cat==='加工品')H.cat='all';
+  $('hChips').innerHTML=(kk?[]:[['all','すべて'],['青果','青果'],['種苗','種苗']]).map(([k,l])=>`<button class="chip ${H.cat===k?'on':''}" data-c="${k}">${l}</button>`).join('')+`<button class="chip late ${H.late?'on':''}" data-x="late">遅れあり</button><button class="chip ${H.cancel?'on':''}" data-x="cancel">キャンセル含む</button>`;
   $('hChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.c)H.cat=b.dataset.c;else H[b.dataset.x]=!H[b.dataset.x];renderHist()};
   const q=$('hQ').value.trim();const m0=H.ym,m1=new Date(H.ym.getFullYear(),H.ym.getMonth()+1,0);
   const inM=d=>d&&d0(d)>=m0&&d0(d)<=m1;
-  let list=ORDERS.filter(o=>!active(o)||o.act.shipAt).filter(o=>o.status==='キャンセル'?H.cancel&&inM(o.date):inM(basisDate(o,H.basis)||o.deliver))
+  let list=HORD().filter(o=>!active(o)||o.act.shipAt).filter(o=>o.status==='キャンセル'?H.cancel&&inM(o.date):inM(basisDate(o,H.basis)||o.deliver))
     .filter(o=>(H.cat==='all'||o.cat===H.cat)&&(!H.late||isLate(o))&&(!q||(custOf(o.cust).name+o.no+lineSummary(o)).includes(q))).sort((a,b)=>(basisDate(b,H.basis)||b.deliver)-(basisDate(a,H.basis)||a.deliver));
   const ok=list.filter(o=>o.status!=='キャンセル');
   const kg=ok.reduce((s,o)=>s+imoKg(o),0);
   const cell=(at,plan,by,lab)=>at?`<span class="pv">${lab} ${md(plan)}</span><span class="act ${diffD(at,plan)>0?'late':''}">${mdhm(at)}</span><span class="pv">${esc(by)}${diffD(at,plan)>0?` <span class="tag t-late">${diffD(at,plan)}日遅れ</span>`:''}</span>`:`<span class="pv">${lab} ${md(plan)}</span><span class="dim">—</span>`;
   const qc=q&&CUST.find(c=>c.name.includes(q));
-  $('hBody').innerHTML=`<div class="kpis"><div class="kpi"><small>件数</small><b>${ok.length}</b><span class="u"> 件</span></div><div class="kpi"><small>さつまいも</small><b>${fmt(kg)}</b><span class="u"> kg</span></div><div class="kpi"><small>袋詰</small><b>${fmt(ok.reduce((s,o)=>s+bagQty(o),0))}</b><span class="u"> 袋</span></div><div class="kpi"><small>加工品</small><b>${fmt(ok.reduce((s,o)=>s+kakoQty(o),0))}</b><span class="u"> 袋・本</span></div><div class="kpi ${ok.filter(isLate).length?'bad':''}"><small>遅れ</small><b>${ok.filter(isLate).length}</b><span class="u"> 件</span></div></div>
-  ${qc?`<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><b>${esc(qc.name)}</b> ${qc.cats.map(x=>`<span class="tag t-cat ${x}">${x}</span>`).join(' ')}<span class="dim">この月 ${ok.length}件・${fmt(kg)}kg　遅れ ${ok.filter(isLate).length}件</span><span class="grow"></span><button class="btn sm" id="hToCust">この顧客の全履歴 →</button></div>`:''}
+  $('hBody').innerHTML=`<div class="kpis"><div class="kpi"><small>件数</small><b>${ok.length}</b><span class="u"> 件</span></div>${kk?`<div class="kpi"><small>数量</small><b style="font-size:20px">${unitsTxt(ok)||'—'}</b></div>`:`<div class="kpi"><small>さつまいも</small><b>${fmt(kg)}</b><span class="u"> kg</span></div><div class="kpi"><small>袋詰</small><b>${fmt(ok.reduce((s,o)=>s+bagQty(o),0))}</b><span class="u"> 袋</span></div>`}<div class="kpi ${ok.filter(isLate).length?'bad':''}"><small>遅れ</small><b>${ok.filter(isLate).length}</b><span class="u"> 件</span></div></div>
+  ${qc?`<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><b>${esc(qc.name)}</b> ${qc.cats.map(x=>`<span class="tag t-cat ${x}">${x}</span>`).join(' ')}<span class="dim">この月 ${ok.length}件・${kk?unitsTxt(ok):fmt(kg)+'kg'}　遅れ ${ok.filter(isLate).length}件</span><span class="grow"></span><button class="btn sm" id="hToCust">この顧客の全履歴 →</button></div>`:''}
   <div class="tw"><table><tr><th>顧客／受注No.</th><th>明細</th><th>受注</th><th>① 用意</th><th>② 発送手配</th><th>③ 納品</th><th>状態</th></tr>
   ${list.map(o=>`<tr class="click ${o.status==='キャンセル'?'':''}" data-no="${o.no}"><td><b>${esc(custOf(o.cust).name)}</b><br><span class="dim">${o.no}　営業 ${esc(o.sales)}</span></td><td>${lineSummary(o)}</td><td><b>${md(o.date)}</b><br><span class="dim">${esc(o.sales)}</span></td>
     ${o.status==='キャンセル'?`<td colspan="3" class="dim">${esc(o.events.at(-1).m)}（${mdhm(o.events.at(-1).at)}）</td>`:`<td>${o.readyFix?cell(o.act.readyAt,o.readyFix,o.act.readyBy,'期限'):'<span class="dim">在庫出し</span>'}</td><td>${cell(o.act.shipAt,o.shipFix,o.act.shipBy,'予定')}</td><td>${cell(o.act.deliverAt,o.deliver,o.act.deliverBy,'予定')}</td>`}
@@ -2185,17 +2203,17 @@ function histWeek(){
   ${gradeCard(weeks.slice(0,13).flatMap(w=>w.shipped),'直近13週')}
   ${sizeTable(weeks.slice(0,13).reverse().map((w,i)=>({label:`${md(w.mon)}〜${md(w.sun)}`,rows:w.shipped,cur:i===0})),'週')}
   <div class="tw"><table><tr><th>週</th><th class="r">さつまいも</th><th class="r">内訳（規格）</th><th class="r">目標</th><th class="r">達成率</th><th class="r">玉ねぎ</th><th class="r">加工品</th><th class="r">苗</th><th class="r">件数／箱</th><th class="r">遅れ</th><th></th></tr>
-  ${weeks.slice(0,13).reverse().map((w,i)=>`<tr class="${i===0?'cur':''} click" data-w="${ymd(w.mon)}"><td><b>${md(w.mon)}〜${md(w.sun)}</b>${i===0?'<br><span class="dim">今週（進行中）</span>':''}</td><td class="r"><b>${fmt(w.kg)}</b> kg${w.plan?`<br><span class="dim">＋予定 ${fmt(w.plan)}kg</span>`:''}</td><td class="r dim">${Object.entries(w.sizes).map(([s,k])=>`${s.replace(/（.*）/,'')} ${fmt(Math.round(k))}`).join('／')||'—'}</td><td class="r">${fmt(T)}</td><td class="r"><span class="ach ${w.kg>=T?'ok':'ng'}">${Math.round(w.kg/T*100)}%</span></td><td class="r">${w.onion?fmt(w.onion)+' kg':'—'}</td><td class="r">${w.kako?fmt(w.kako):'—'}</td><td class="r">${w.nae?fmt(w.nae)+' 本':'—'}</td><td class="r">${w.count} 件／${fmt(w.boxes)} 箱</td><td class="r">${w.late?`<span class="tag t-late">${w.late}</span>`:'0'}</td><td class="dim">受注を見る ›</td></tr>`).join('')}
-  <tr class="sum"><td>13週 合計</td><td class="r">${fmt(sum.kg)} kg（${(sum.kg/1000).toFixed(1)}t）</td><td></td><td class="r">${fmt(T*13)}</td><td class="r">${Math.round(sum.kg/(T*13)*100)}%</td><td class="r">${fmt(sum.onion)||'—'}</td><td class="r">${fmt(sum.kako)}</td><td class="r">${fmt(sum.nae)} 本</td><td class="r">${sum.count} 件</td><td class="r">${sum.late}</td><td></td></tr></table></div>
+  ${weeks.slice(0,13).reverse().map((w,i)=>`<tr class="${i===0?'cur':''} click" data-w="${ymd(w.mon)}"><td><b>${md(w.mon)}〜${md(w.sun)}</b>${i===0?'<br><span class="dim">今週（進行中）</span>':''}</td><td class="r"><b>${fmt(w.kg)}</b> kg${w.plan?`<br><span class="dim">＋予定 ${fmt(w.plan)}kg</span>`:''}</td><td class="r dim">${Object.entries(w.sizes).map(([s,k])=>`${s.replace(/（.*）/,'')} ${fmt(Math.round(k))}`).join('／')||'—'}</td><td class="r">${fmt(T)}</td><td class="r"><span class="ach ${w.kg>=T?'ok':'ng'}">${Math.round(w.kg/T*100)}%</span></td><td class="r">${onionTxt(w.shipped)||'—'}</td><td class="r">${w.kako?fmt(w.kako):'—'}</td><td class="r">${w.nae?fmt(w.nae)+' 本':'—'}</td><td class="r">${w.count} 件／${fmt(w.boxes)} 箱</td><td class="r">${w.late?`<span class="tag t-late">${w.late}</span>`:'0'}</td><td class="dim">受注を見る ›</td></tr>`).join('')}
+  <tr class="sum"><td>13週 合計</td><td class="r">${fmt(sum.kg)} kg（${(sum.kg/1000).toFixed(1)}t）</td><td></td><td class="r">${fmt(T*13)}</td><td class="r">${Math.round(sum.kg/(T*13)*100)}%</td><td class="r">${onionTxt(weeks.slice(0,13).reduce((a,w)=>a.concat(w.shipped),[]))||'—'}</td><td class="r">${fmt(sum.kako)}</td><td class="r">${fmt(sum.nae)} 本</td><td class="r">${sum.count} 件</td><td class="r">${sum.late}</td><td></td></tr></table></div>
   <p class="note">集計＝納品日がその週の受注。実績＝発送手配済にした分、予定＝まだの分。目標は「⚙ 目標設定」で期間ごとに変えられ、過去の週は当時の目標で達成率を出す。行をタップでその週の受注一覧へ。</p>`;
   $('hBody').onclick=e=>{const a=e.target.closest('a[data-no]');if(a){e.preventDefault();openOrder(a.dataset.no);return}const r=e.target.closest('[data-w]');if(r){const mon=new Date(r.dataset.w);H.mode='orders';H.ym=new Date(mon.getFullYear(),mon.getMonth(),1);$('hQ').value='';renderHist();toast(`${md(mon)}週を含む月の受注ごと表示に切替（実装時は週で絞ります）`)}};
 }
 function histMonth(){
-  const months=[];for(let i=5;i>=0;i--){const m0=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),m1=new Date(TODAY.getFullYear(),TODAY.getMonth()-i+1,0);const os=ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&d0(o.deliver)>=m0&&d0(o.deliver)<=m1);months.push({m0,kg:os.reduce((s,o)=>s+imoKg(o),0),kako:os.reduce((s,o)=>s+kakoQty(o),0),count:os.length,late:os.filter(isLate).length,weeks:workdaysBetween(m0,m1)/6})}
+  const months=[];for(let i=5;i>=0;i--){const m0=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),m1=new Date(TODAY.getFullYear(),TODAY.getMonth()-i+1,0);const os=HORD().filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&d0(o.deliver)>=m0&&d0(o.deliver)<=m1);months.push({m0,kg:os.reduce((s,o)=>s+imoKg(o),0),kako:os.reduce((s,o)=>s+kakoQty(o),0),count:os.length,late:os.filter(isLate).length,weeks:workdaysBetween(m0,m1)/6})}
   const mx=Math.max(...months.map(m=>m.kg),1)*1.1;const T=SETTINGS.targetKg;
   $('hBody').innerHTML=`<div class="card" style="margin-bottom:12px"><h3>さつまいも 月別出荷量（t）<span>目安：週目標 × 週数</span></h3><div class="bars" style="grid-template-columns:repeat(6,1fr)">${months.map((m,i)=>`<div class="bar ${i===5?'cur':''}"><span class="v">${(m.kg/1000).toFixed(1)}</span><i style="height:${m.kg/mx*100}%"></i><span class="l">${m.m0.getMonth()+1}月</span></div>`).join('')}</div></div>
-  ${gradeCard(ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&o.deliver.getMonth()===TODAY.getMonth()&&o.deliver.getFullYear()===TODAY.getFullYear()),`${TODAY.getMonth()+1}月`)}
-  ${sizeTable(months.slice().reverse().map((m,i)=>{const m1=new Date(m.m0.getFullYear(),m.m0.getMonth()+1,0);return {label:`${m.m0.getFullYear()}年${m.m0.getMonth()+1}月`,rows:ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&d0(o.deliver)>=m.m0&&d0(o.deliver)<=m1),cur:i===0}}),'月')}
+  ${gradeCard(HORD().filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&o.deliver.getMonth()===TODAY.getMonth()&&o.deliver.getFullYear()===TODAY.getFullYear()),`${TODAY.getMonth()+1}月`)}
+  ${sizeTable(months.slice().reverse().map((m,i)=>{const m1=new Date(m.m0.getFullYear(),m.m0.getMonth()+1,0);return {label:`${m.m0.getFullYear()}年${m.m0.getMonth()+1}月`,rows:HORD().filter(o=>o.status!=='キャンセル'&&o.act.shipAt&&d0(o.deliver)>=m.m0&&d0(o.deliver)<=m1),cur:i===0}}),'月')}
   <div class="tw"><table><tr><th>月</th><th class="r">さつまいも</th><th class="r">目安（週目標×週数）</th><th class="r">達成率</th><th class="r">加工品</th><th class="r">件数</th><th class="r">遅れ</th><th class="r">前年同月</th></tr>${months.slice().reverse().map((m,i)=>`<tr class="${i===0?'cur':''}"><td><b>${m.m0.getFullYear()}年${m.m0.getMonth()+1}月</b>${i===0?'<span class="dim">　進行中</span>':''}</td><td class="r"><b>${fmt(m.kg)}</b> kg</td><td class="r">${fmt(Math.round(T*m.weeks/100)*100)}</td><td class="r"><span class="ach ${m.kg>=T*m.weeks?'ok':'ng'}">${Math.round(m.kg/(T*m.weeks)*100)}%</span></td><td class="r">${fmt(m.kako)||'—'}</td><td class="r">${m.count}</td><td class="r">${m.late}</td><td class="r dim">（来年から比較可）</td></tr>`).join('')}</table></div>
   <p class="note">前年同月比は2年目のデータが溜まってから自動で出ます。</p>`;
   $('hBody').onclick=e=>{const a=e.target.closest('a[data-no]');if(a){e.preventDefault();openOrder(a.dataset.no)}};
@@ -2203,7 +2221,7 @@ function histMonth(){
 
 function exportCsv(){
   const m0=H.ym,m1=new Date(H.ym.getFullYear(),H.ym.getMonth()+1,0);const inM=d=>d&&d0(d)>=m0&&d0(d)<=m1;
-  const rows=ORDERS.filter(o=>inM(o.deliver)||inM(o.date)).sort((a,b)=>a.deliver-b.deliver);
+  const rows=HORD().filter(o=>inM(o.deliver)||inM(o.date)).sort((a,b)=>a.deliver-b.deliver);
   const head=['受注No','受注日','顧客','カテゴリ','明細','さつまいもkg','箱数','納品日','用意期限','用意完了','発送手配日','発送手配済','納品確認','状態','運送会社','伝票No','営業担当','申し送り'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const body=rows.map(o=>[o.no,ymd(o.date),custOf(o.cust).name,o.cat,lineSummary(o),imoKg(o),o.boxes,ymd(o.deliver),o.readyFix?ymd(o.readyFix):'',o.act.readyAt?dts(o.act.readyAt):'',o.shipFix?ymd(o.shipFix):'',o.act.shipAt?dts(o.act.shipAt):'',o.act.deliverAt?dts(o.act.deliverAt):'',o.status,o.act.carrier||o.carrier,o.act.waybill||'',o.sales,o.note].map(q).join(','));
@@ -2394,7 +2412,30 @@ const mgPc=o=>o.lines.reduce((s,l)=>s+l.pc,0),mgKg=o=>o.lines.reduce((s,l)=>s+l.
 const mgActive=o=>o.status!=='納品済'&&o.status!=='キャンセル';
 let MGO=[],PM='imo',MH_PM='imo';
 const MGONLY=()=>!!(RAW&&RAW.role==='maguchi');// 前山さん（マグチ）で入った。サーバーもペーストだけを返し、操作も絞っている
-try{PM=localStorage.getItem('juhatchu_pm')==='paste'?'paste':'imo'}catch(e){}
+try{const m0=localStorage.getItem('juhatchu_pm');PM=m0==='paste'||m0==='kako'?m0:'imo'}catch(e){}
+/* 3つのページ（2026/11/25）：青果（さつまいも・玉ねぎ・苗）／けんぴ・焼酎・ポップコーン（加工品・自社出荷）／ペースト・ダイスカット（冷凍・マグチ出荷）
+   青果とけんぴ等は同じ注文データ・同じ流れ。注文のカテゴリ（加工品かどうか）でページを分けるだけで、データは動かさない */
+const sideOf=o=>o.cat==='加工品'?'kako':'imo';
+const sideCats=m=>[...new Set(ITEMS.map(i=>i.cat))].filter(c=>m==='kako'?c==='加工品':c!=='加工品');
+const sideFirst=c=>((c==='加工品'&&ITEMS.find(i=>i.name==='けんぴ'))||ITEMS.find(i=>i.cat===c)||ITEMS[0]||{name:'さつまいも'}).name;
+/* けんぴ等：商品ごと（けんぴ＝袋、焼酎＝本…）に数える。納品日の週・月でまとめ、発送手配済にした分が「出荷済」 */
+function kakoAgg(os){const m={};os.forEach(o=>o.lines.forEach(l=>{if(!l.qty)return;const k=l.item+'|'+l.unit;m[k]=(m[k]||0)+l.qty}));return m}
+function kakoKeys(){const all=kakoAgg(ORDERS.filter(o=>sideOf(o)==='kako'&&o.status!=='キャンセル'));const ord=n=>{const i=ITEMS.findIndex(x=>x.name===n);return i<0?99:i};return Object.keys(all).sort((a,b)=>ord(a.split('|')[0])-ord(b.split('|')[0])||a.localeCompare(b))}
+function kakoPeriods(mode){const K=ORDERS.filter(o=>sideOf(o)==='kako'&&o.status!=='キャンセル');const out=[];
+  if(mode==='week'){const cur=monday(TODAY);for(let i=-1;i<=12;i++){const m0=addD(cur,-7*i),m1=addD(m0,6);out.push({label:`${md(m0)}〜${md(m1)}`,tag:i===0?'今週':i===-1?'来週':i===1?'先週':'',cur:i===0,m0,m1})}}
+  else{for(let i=-1;i<6;i++){const m0=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),m1=new Date(TODAY.getFullYear(),TODAY.getMonth()-i+1,0);out.push({label:`${m0.getFullYear()}年${m0.getMonth()+1}月`,tag:i===0?'今月':i===-1?'来月':'',cur:i===0,m0,m1})}}
+  out.forEach(p=>{const inP=o=>d0(o.deliver)>=p.m0&&d0(o.deliver)<=p.m1;p.done=K.filter(o=>o.act.shipAt&&inP(o));p.plan=K.filter(o=>active(o)&&!o.act.shipAt&&inP(o));p.a=kakoAgg(p.done);p.b=kakoAgg(p.plan)});return out}
+const kakoHead=keys=>keys.map(k=>{const [n,u]=k.split('|');return `<th class="r">${esc(n)}<br><span class="dim" style="font-weight:400">${esc(u)}</span></th>`}).join('');
+const kakoCell=(a,b)=>`<td class="r">${a?`<b>${fmt(a)}</b>`:(b?'':'<span class="dim">—</span>')}${b?` <span class="dim">＋${fmt(b)}</span>`:''}</td>`;
+function histKako(mode){const ps=kakoPeriods(mode);const keys=kakoKeys().filter(k=>ps.some(p=>p.a[k]||p.b[k]));const now=ps.find(p=>p.cur);
+  $('hBody').innerHTML=`<div class="kpis">${keys.filter(k=>now.a[k]||now.b[k]).map(k=>{const [n,u]=k.split('|');return `<div class="kpi"><small>${mode==='week'?'今週':'今月'} ${esc(n)}</small><b>${fmt(now.a[k]||0)}</b><span class="u"> ${esc(u)}</span>${now.b[k]?`<span class="dim"><br>これから ＋${fmt(now.b[k])}</span>`:''}</div>`}).join('')||`<div class="kpi"><small>${mode==='week'?'今週':'今月'}の出荷</small><b>0</b><span class="u"> 件</span></div>`}</div>
+  <div class="card"><h3>商品ごとの${mode==='week'?'週':'月'}別 出荷量<span>納品日でまとめ。太字＝出荷済（発送手配済にした分）　＋＝これから出す分</span></h3>
+  <div class="tw"><table class="mgtab kkt"><tr><th>${mode==='week'?'週':'月'}</th><th class="r">件数</th>${kakoHead(keys)}</tr>
+  ${ps.map(p=>`<tr class="${p.cur?'cur':''}"><td>${p.tag?`<span class="tag" style="background:${p.cur?'#8a6a14':'#eee'};color:${p.cur?'#fff':'#666'}">${p.tag}</span> `:''}${p.label}</td><td class="r">${p.done.length||(p.plan.length?'':'<span class="dim">—</span>')}${p.plan.length?` <span class="dim">＋${p.plan.length}</span>`:''}</td>${keys.map(k=>kakoCell(p.a[k],p.b[k])).join('')}</tr>`).join('')}</table></div></div>`}
+/* 履歴タブは履歴の中の切り替え（MH_PM）、それ以外は上の切り替え（PM）で絞る。週の集計（weekStats）を両方から使うため */
+function SORD(){const m=(TAB==='hist'?MH_PM:PM)==='kako'?'kako':'imo';return ORDERS.filter(o=>sideOf(o)===m)}
+function HORD(){const m=MH_PM==='kako'?'kako':'imo';return ORDERS.filter(o=>sideOf(o)===m)}
+const sideBand=()=>PM==='kako'?`<div class="sideband"><span class="fz">加工品</span>けんぴ・焼酎・ポップコーン・バター・加工品セット　<span style="font-weight:400">自社から出荷（流れは青果と同じ）</span></div>`:`<div class="sideband imo"><span class="fz">青果</span>さつまいも・玉ねぎ・苗</div>`;
 function buildMg(d){MG_VER++;d.mgOrders=d.mgOrders||[];d.mgLines=d.mgLines||[];d.mgEvents=d.mgEvents||[];
   const ls={},ev={};d.mgLines.forEach(r=>{if(r.NO)(ls[r.NO]=ls[r.NO]||[]).push(r)});d.mgEvents.forEach(r=>{if(r.NO)(ev[r.NO]=ev[r.NO]||[]).push(r)});
   MGO=d.mgOrders.filter(r=>r.NO).map(r=>{const c=custOf(String(r['顧客コード']));
@@ -2412,10 +2453,10 @@ const mgBand=t=>`<div class="mgband"><span class="fz">冷凍</span>ペースト�
 const mgTag=o=>`<span class="mgst ${mgStCls(o.status)}">${esc(mgStLabel(o.status))}</span>`;
 
 /* --- 切替（さつまいも／ペースト・ダイスカット） --- */
-function mgSetPM(m){PM=m;try{localStorage.setItem('juhatchu_pm',m)}catch(e){}document.body.classList.toggle('pm',PM==='paste');
-  $('kSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===PM));if(PM==='paste'&&TAB==='form')TAB='list';switchTab(TAB)}
+function mgSetPM(m){PM=m;try{localStorage.setItem('juhatchu_pm',m)}catch(e){}document.body.classList.toggle('pm',PM==='paste');document.body.classList.toggle('pk',PM==='kako');
+  $('kSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===PM));if(PM!=='imo'&&TAB==='form')TAB='list';switchTab(TAB)}
 $('kSw').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b&&b.dataset.m!==PM)mgSetPM(b.dataset.m)});
-document.body.classList.toggle('pm',PM==='paste');$('kSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===PM));
+document.body.classList.toggle('pm',PM==='paste');document.body.classList.toggle('pk',PM==='kako');$('kSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===PM));
 function mgRender(){const v=$('v-mg');v.hidden=false;({list:mgList,week:mgWeek,new:mgForm,cust:mgCust,mghist:()=>mgHist('v-mg')})[TAB]()}
 /* 前山さん（マグチ）が登録・変更した注文と顧客のうち、うちの営業がまだ見ていないもの */
 function mgUnseen(){if(MGONLY())return 0;return MGO.filter(o=>o.flag).length+CUST.filter(c=>c.src==='マグチ'&&!c.conf).length}
