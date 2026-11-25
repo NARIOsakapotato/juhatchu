@@ -471,7 +471,7 @@ table.iv-in select{width:auto;padding:4px 6px;font-size:13px}
 .ksw .lb{font-size:12px;color:var(--mute);font-weight:700}
 .ksw .seg button{padding:6px 14px}
 .ksw .seg button.on[data-m="imo"]{background:#c4652f}.ksw .seg button.on[data-m="kako"]{background:#8a6a14}
-body.pk .tab.on{color:#8a6a14;box-shadow:inset 0 -3px 0 #8a6a14}body.pk .imoonly{display:none}.kkt .r{text-align:right;white-space:nowrap}.kkt tr.cur td{background:#f6efd9}.kkt td,.kkt th{padding:7px 10px}.wkk2{display:grid;grid-template-columns:auto auto auto;gap:2px 16px;font-size:13px;margin-top:6px;justify-content:start}.wkk2 b{font-size:15px}.wkk2 .h{font-size:11.5px;color:var(--mute)}
+body.pk .tab.on{color:#8a6a14;box-shadow:inset 0 -3px 0 #8a6a14}body.pk .imoonly{display:none}.oic{margin-right:4px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.kkt .r{text-align:right;white-space:nowrap}.kkt tr.cur td{background:#f6efd9}.kkt td,.kkt th{padding:7px 10px}.wkk2{display:grid;grid-template-columns:auto auto auto;gap:2px 16px;font-size:13px;margin-top:6px;justify-content:start}.wkk2 b{font-size:15px}.wkk2 .h{font-size:11.5px;color:var(--mute)}
 .ksw .seg button{white-space:nowrap}.ksw .seg .bd{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:999px;background:#c9831f;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}.ksw .seg .bd[hidden]{display:none}
 @media(max-width:600px){.ksw .seg{display:flex;flex-wrap:wrap;width:100%}.ksw .seg button{flex:1 1 auto;padding:8px 10px}}
 .sideband{border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f6efd9;border:1px solid #e0cf98;color:#5f4a0c}.sideband .fz{background:#8a6a14;color:#fff;border-radius:999px;padding:1px 9px;font-size:11px}.sideband.imo{background:#fbeee5;border-color:#ecc9b2;color:#7a3d18}.sideband.imo .fz{background:#c4652f}.ksw .seg button.on[data-m="paste"]{background:#2f6f8f}
@@ -1033,6 +1033,8 @@ const stepDate=o=>{const s=stepOf(o);return s==='sched'?o.readySug:s==='ready'?(
 const lateOf=o=>active(o)&&diffD(stepDate(o),TODAY)<0;
 const soonOf=o=>active(o)&&!lateOf(o)&&o.status==='受注'&&diffD(o.readySug,TODAY)<=1;
 const whenTxt=d=>{const n=diffD(d,TODAY);return n===0?'今日':n===1?'明日':n<0?`${-n}日遅れ`:`あと${n}日`};
+/* 青果の注文が、さつまいもか玉ねぎかをひと目で分けるための絵文字（両方入っていれば両方）。けんぴ等・苗には付けない */
+const oIcon=o=>{if(!o||o.cat==='加工品')return '';const a=o.lines.some(l=>l.item==='さつまいも'),b=o.lines.some(l=>l.item==='玉ねぎ');return a||b?`<span class="oic" title="${a?'さつまいも':''}${a&&b?'・':''}${b?'玉ねぎ':''}">${a?'🍠':''}${b?'🧅':''}</span>`:''};
 /* 単位ごとの合計（40 袋・6 本）。けんぴ等は kg で数えない */
 const unitsTxt=os=>{const u={};os.forEach(o=>o.lines.forEach(l=>{if(l.qty)u[l.unit]=(u[l.unit]||0)+l.qty}));return Object.keys(u).map(k=>fmt(u[k])+' '+k).join('・')};
 const qtyMain=o=>o.lines.length===1?`${fmt(o.lines[0].qty)} ${o.lines[0].unit}`:o.cat==='加工品'?(unitsTxt([o])||'—'):`${fmt(o.kg)} kg`;
@@ -1063,7 +1065,7 @@ function lstAct(o){const s=stepOf(o);
   return `<button class="btn sm" data-go="納品済" data-no="${o.no}">納品済にする</button>`}
 function lstRow(o){const c=custOf(o.cust);const ds=dispStatus(o);
   return `<div class="lr ${lateOf(o)?'late':soonOf(o)?'soon':''}" data-no="${o.no}"><div class="lst"></div>
-   <div class="lnm"><div class="nm">${esc(c.name)} ${destTag(o)} ${billTag(o)}${o.kind==='定期'?'<span class="tag t-定期">定期</span> ':''}${ucTag(o)}${o.cat!=='青果'?`<span class="tag t-cat ${o.cat}">${o.cat}</span>`:''}</div><div class="dim">${o.no}　${esc(itemsTxt(o))}　${o.method}${o.sales?'　営業 '+esc(o.sales):''}${o.note?'　📝'+esc(o.note.slice(0,20)):''}</div></div>
+   <div class="lnm"><div class="nm">${oIcon(o)}${esc(c.name)} ${destTag(o)} ${billTag(o)}${o.kind==='定期'?'<span class="tag t-定期">定期</span> ':''}${ucTag(o)}${o.cat!=='青果'?`<span class="tag t-cat ${o.cat}">${o.cat}</span>`:''}</div><div class="dim">${o.no}　${esc(itemsTxt(o))}　${o.method}${o.sales?'　営業 '+esc(o.sales):''}${o.note?'　📝'+esc(o.note.slice(0,20)):''}</div></div>
    <div class="lq">${qtyMain(o)}<small>${qtySub(o)}</small></div>
    <div class="stp">${stepSeg(o,'ready')}${stepSeg(o,'ship')}${stepSeg(o,'deliver')}</div>
    <div class="lact"><span class="tag t-${ds}">${ds==='受注'?'日程未定':ds}</span>${lstAct(o)}</div></div>`}
@@ -1081,7 +1083,7 @@ function renderList(){
     const title=k==='past'?(lstG==='deliver'?'納品日を過ぎている':'用意日を過ぎている'):k==='later'?'来週以降':k==='readydone'?'用意済み（発送・納品待ち）':(k===ymd(TODAY)?'今日 ':diffD(new Date(k),TODAY)===1?'明日 ':'')+mdw(new Date(k+'T00:00:00'));
     const cls=k==='past'?'past':k===ymd(TODAY)?'today':'';
     const lim=k==='later'&&!lstOpen.has(k)?3:999;const shown=os.slice(0,lim);
-    return `<div class="lgrp"><div class="lgh ${cls}"><b>${title}</b><span class="dim">${os.length}件</span><span class="tot">${lstG==='deliver'?'納品':'用意'}${PM==='kako'?(unitsTxt(os)?`　<b>${unitsTxt(os)}</b>`:''):`${kg?`　さつまいも <b>${fmt(kg)}</b> kg`:''}${bags?`　袋詰 <b>${fmt(bags)}</b> 袋`:''}`}</span></div>${shown.map(lstRow).join('')}${os.length>shown.length?`<button class="lmore" data-open="${k}">残り ${os.length-shown.length} 件を表示</button>`:''}</div>`}).join('')||'<div class="lgrp" style="padding:16px"><span class="dim">該当なし</span></div>';
+    return `<div class="lgrp"><div class="lgh ${cls}"><b>${title}</b><span class="dim">${os.length}件</span><span class="tot">${lstG==='deliver'?'納品':'用意'}${PM==='kako'?(unitsTxt(os)?`　<b>${unitsTxt(os)}</b>`:''):`${kg?`　🍠 さつまいも <b>${fmt(kg)}</b> kg`:''}${bags?`　袋詰 <b>${fmt(bags)}</b> 袋`:''}${onionTxt(os)?`　🧅 玉ねぎ <b>${onionTxt(os)}</b>`:''}`}</span></div>${shown.map(lstRow).join('')}${os.length>shown.length?`<button class="lmore" data-open="${k}">残り ${os.length-shown.length} 件を表示</button>`:''}</div>`}).join('')||'<div class="lgrp" style="padding:16px"><span class="dim">該当なし</span></div>';
 }
 $('lstSum').onclick=e=>{const b=e.target.closest('[data-f]');if(b){lstF=b.dataset.f;renderList()}};
 $('lstGrp').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;lstG=b.dataset.g;[...$('lstGrp').children].forEach(x=>x.classList.toggle('on',x===b));renderList()};
@@ -1120,7 +1122,7 @@ function openOrder(no){
   const sub=[];if(active(o)){sub.push(`<button class="btn" data-a="edit">内容を編集</button>`);if(o.readyFix)sub.push(`<button class="btn" data-a="sched">日程を変える</button>`);sub.push(`<button class="btn warn" data-a="cancel">キャンセル</button>`)}
   if(ivAllowed()&&o.status!=='キャンセル')sub.push(`<button class="btn" data-a="nh">${nhLabel('imo',o.no)}</button>`);
   sub.push(`<button class="btn" data-a="close">閉じる</button>`);
-  modal(`<h2>${esc(c.name)} <span class="tag t-cat ${o.cat}">${o.cat}</span></h2>
+  modal(`<h2>${oIcon(o)}${esc(c.name)} <span class="tag t-cat ${o.cat}">${o.cat}</span></h2>
   <div class="meta"><span>${o.no}</span><span class="tag ${o.kind==='定期'?'t-定期':''}">${o.kind||'区分未設定'}</span><span>受注日 ${md(o.date)}</span><span>営業 ${esc(o.sales)}</span><span class="tag t-${dispStatus(o)}">${dispStatus(o)}</span><span>${o.method}${o.carrier?'・'+o.carrier:'・運送会社は流通が選ぶ'}</span><span>③納品 ${mdw(o.deliver)}${active(o)?`　${remDays(o.deliver)}`:''}</span></div>
   ${acts.join('')}<div class="acts" style="margin-bottom:12px">${sub.join('')}</div>
   <div class="kv"><span class="k">明細</span><span>${o.lines.map(l=>`${l.item} ${l.size}　<b>${fmt(l.qty)} ${l.unit}</b>　${l.pack}${l.boxes?`　${l.boxes}箱`:''}`).join('<br>')}${o.kg?`<br><b>計 ${fmt(o.kg)} kg${o.boxes?'・'+o.boxes+'箱':''}</b>`:''}</span></div>
@@ -1145,7 +1147,7 @@ async function unconfirmOrder(o,reopen){o.confAt=null;o.confBy='';o.events.push(
 function openConfBulk(os){
   const by={};os.forEach(o=>(by[ymd(o.deliver)]=by[ymd(o.deliver)]||[]).push(o));
   modal(`<h2>まとめて確定</h2><p class="dim" style="margin-bottom:8px">発注を受けた注文にチェックを入れて「確定にする」。チェックを外した分は未確定のまま残ります。</p>
-  <div class="ucl">${Object.keys(by).sort().map(k=>`<div class="ucd"><b>③納品 ${mdw(new Date(k+'T00:00:00'))}</b>${by[k].map(o=>`<label class="ucr"><input type="checkbox" data-no="${o.no}"><span><b>${esc(custOf(o.cust).name)}</b>　${qtyMain(o)}<span class="dim">　${o.no}</span></span></label>`).join('')}</div>`).join('')}</div>
+  <div class="ucl">${Object.keys(by).sort().map(k=>`<div class="ucd"><b>③納品 ${mdw(new Date(k+'T00:00:00'))}</b>${by[k].map(o=>`<label class="ucr"><input type="checkbox" data-no="${o.no}"><span><b>${oIcon(o)}${esc(custOf(o.cust).name)}</b>　${qtyMain(o)}<span class="dim">　${o.no}</span></span></label>`).join('')}</div>`).join('')}</div>
   <div class="row" style="gap:8px;margin:10px 0"><button class="btn sm" id="ucAll">すべてチェック</button><span class="dim" id="ucN">0件を選択</span></div>
   <button class="btn pri blk" id="ucOk" disabled>確定にする</button><div class="acts"><button class="btn" id="ucNo">やめる</button></div>`);
   const box=$('modal');const sel=()=>[...box.querySelectorAll('.ucr input:checked')].map(x=>ORDERS.find(o=>o.no===x.dataset.no));
@@ -1305,7 +1307,7 @@ function renderTray(pend){
     <div class="trgs">${keys.map(k=>{const os=gs[k];const all=os.every(o=>traySel.has(o.no)),some=os.some(o=>traySel.has(o.no));
       const title=k==='S'?'<span class="tag t-cat">スポット</span> 単発の注文':`<span class="tag t-定期">定期</span> ${esc(custOf(os[0].cust).name)}　<span class="dim">毎週${dows(os)}　${qtyMain(os[0])}／回</span>`;
       return `<div class="trg"><div class="trgh"><label><input type="checkbox" data-g="${k}" ${all?'checked':''} ${!all&&some?'data-ind="1"':''}> ${title}</label><span class="dim">${os.length}件</span></div>
-       <div class="tcs">${os.map(o=>{const lt=diffD(o.readySug,TODAY)<0;return `<div class="tc ${lt?'late':''} ${traySel.has(o.no)?'on':''}"><label><input type="checkbox" data-o="${o.no}" ${traySel.has(o.no)?'checked':''}><span class="d">③${mdw(o.deliver)}</span>${k==='S'?`　<b>${esc(custOf(o.cust).name)}</b> ${qtyMain(o)}`:''}${lt?' <span class="d">用意日を過ぎた</span>':''}</label><button class="btn sm" data-s="${o.no}">決める</button></div>`}).join('')}</div></div>`}).join('')}</div>
+       <div class="tcs">${os.map(o=>{const lt=diffD(o.readySug,TODAY)<0;return `<div class="tc ${lt?'late':''} ${traySel.has(o.no)?'on':''}"><label><input type="checkbox" data-o="${o.no}" ${traySel.has(o.no)?'checked':''}><span class="d">③${mdw(o.deliver)}</span>${k==='S'?`　<b>${oIcon(o)}${esc(custOf(o.cust).name)}</b> ${qtyMain(o)}`:''}${lt?' <span class="d">用意日を過ぎた</span>':''}</label><button class="btn sm" data-s="${o.no}">決める</button></div>`}).join('')}</div></div>`}).join('')}</div>
     </div>
     <div class="trbar" ${so.length?'':'hidden'}><span><b>${so.length}</b> 件選択中　<span class="dim">${PM==='kako'?unitsTxt(so):'約 '+fmt(so.reduce((s,o)=>s+o.kg,0))+' kg'}</span></span><button class="btn sm" data-x="clr">選択を外す</button><button class="btn acc" data-x="go">まとめて日程を決める →</button></div>`;
   $('tray').querySelectorAll('[data-ind]').forEach(x=>x.indeterminate=true);
@@ -1405,11 +1407,11 @@ function renderWeek(){
       if(isCur&&di===0)os=os.concat(live.filter(o=>{const x=dateOf(o);return x&&d0(x)<mon&&!isDone(o)&&active(o)&&(cls!=='l3'||o.act.shipAt)}));
       os.sort((a,b)=>isDone(a)-isDone(b)||a.no.localeCompare(b.no));
       h+=`<div class="wcl ${ymd(d)===ymd(TODAY)?'today':''}">${os.map(o=>{const dn=isDone(o);const x=dateOf(o);const late=!dn&&active(o)&&d0(x)<d0(TODAY);const un=cls==='l3'&&o.status==='受注';
-        return `<button class="wbc ${cls}c ${dn?'done':''} ${late?'late':''} ${un?'un':''} ${cls==='l3'&&unconf(o)?'uc':''}" data-no="${o.no}">${cls==='l3'?ucTag(o):''}<b>${esc(custOf(o.cust).name)}</b><span class="qq">${qtyMain(o)}${late?`　<em>${md(x)}予定</em>`:''}</span></button>`}).join('')}</div>`})});
+        return `<button class="wbc ${cls}c ${dn?'done':''} ${late?'late':''} ${un?'un':''} ${cls==='l3'&&unconf(o)?'uc':''}" data-no="${o.no}">${cls==='l3'?ucTag(o):''}<b>${oIcon(o)}${esc(custOf(o.cust).name)}</b><span class="qq">${qtyMain(o)}${late?`　<em>${md(x)}予定</em>`:''}</span></button>`}).join('')}</div>`})});
   // ④ 前週比：先週あって今週ない注文（同じ顧客・同じ曜日で照合。曜日がずれただけの分は薄く表示）
   const gp=weekGaps(mon);
   h+=`<div class="wln l4">④ 前週比<span>先週あって<br>今週ない</span>${gp.n?`<em>${gp.n}件</em>${kk?'':`<b class="gpk">計 ${fmt(Math.round(gp.kg))} kg</b>`}${gp.kako?`<b class="gpk">＋加工品 ${fmt(gp.kako)}</b>`:''}`:''}<button class="gpt" id="gpAll">${GAP_ALL?'定期・常連だけ':'スポットも表示'}</button>${!GAP_ALL&&gp.hid?`<span class="gph">スポットのみの${gp.hid}社は非表示</span>`:''}</div>`;
-  days.forEach((d,di)=>{h+=`<div class="wcl l4c">${gp.dkg[di]&&!kk?`<div class="gpd">抜け ${fmt(Math.round(gp.dkg[di]))} kg</div>`:''}${gp.byDay[di].map(g=>{const nm=esc(custOf(g.p.cust).name);const q='先週 '+qtyMain(g.p);
+  days.forEach((d,di)=>{h+=`<div class="wcl l4c">${gp.dkg[di]&&!kk?`<div class="gpd">抜け ${fmt(Math.round(gp.dkg[di]))} kg</div>`:''}${gp.byDay[di].map(g=>{const nm=oIcon(g.p)+esc(custOf(g.p.cust).name);const q='先週 '+qtyMain(g.p);
     if(g.k==='none')return `<button class="wbc gp" data-no="${g.p.no}" title="先週の注文 ${g.p.no} を開く"><b>${nm}</b><span class="qq">${q}</span><em>今週 注文なし</em></button>`;
     if(g.k==='cancel')return `<button class="wbc gx" data-no="${g.o.no}"><b>${nm}</b><span class="qq">${q}</span><em>今週はキャンセル${g.why?'（'+esc(g.why)+'）':''}</em></button>`;
     return `<button class="wbc gm" data-no="${g.o.no}"><b>${nm}</b><span class="qq">${q}</span><em>→ ${mdw(g.o.deliver)}にあり</em></button>`}).join('')}</div>`});
@@ -2166,7 +2168,7 @@ function histOrders(){
   $('hBody').innerHTML=`<div class="kpis"><div class="kpi"><small>件数</small><b>${ok.length}</b><span class="u"> 件</span></div>${kk?`<div class="kpi"><small>数量</small><b style="font-size:20px">${unitsTxt(ok)||'—'}</b></div>`:`<div class="kpi"><small>さつまいも</small><b>${fmt(kg)}</b><span class="u"> kg</span></div><div class="kpi"><small>袋詰</small><b>${fmt(ok.reduce((s,o)=>s+bagQty(o),0))}</b><span class="u"> 袋</span></div>`}<div class="kpi ${ok.filter(isLate).length?'bad':''}"><small>遅れ</small><b>${ok.filter(isLate).length}</b><span class="u"> 件</span></div></div>
   ${qc?`<div class="card" style="margin-bottom:10px;display:flex;align-items:center;gap:12px"><b>${esc(qc.name)}</b> ${qc.cats.map(x=>`<span class="tag t-cat ${x}">${x}</span>`).join(' ')}<span class="dim">この月 ${ok.length}件・${kk?unitsTxt(ok):fmt(kg)+'kg'}　遅れ ${ok.filter(isLate).length}件</span><span class="grow"></span><button class="btn sm" id="hToCust">この顧客の全履歴 →</button></div>`:''}
   <div class="tw"><table><tr><th>顧客／受注No.</th><th>明細</th><th>受注</th><th>① 用意</th><th>② 発送手配</th><th>③ 納品</th><th>状態</th></tr>
-  ${list.map(o=>`<tr class="click ${o.status==='キャンセル'?'':''}" data-no="${o.no}"><td><b>${esc(custOf(o.cust).name)}</b><br><span class="dim">${o.no}　営業 ${esc(o.sales)}</span></td><td>${lineSummary(o)}</td><td><b>${md(o.date)}</b><br><span class="dim">${esc(o.sales)}</span></td>
+  ${list.map(o=>`<tr class="click ${o.status==='キャンセル'?'':''}" data-no="${o.no}"><td><b>${oIcon(o)}${esc(custOf(o.cust).name)}</b><br><span class="dim">${o.no}　営業 ${esc(o.sales)}</span></td><td>${lineSummary(o)}</td><td><b>${md(o.date)}</b><br><span class="dim">${esc(o.sales)}</span></td>
     ${o.status==='キャンセル'?`<td colspan="3" class="dim">${esc(o.events.at(-1).m)}（${mdhm(o.events.at(-1).at)}）</td>`:`<td>${o.readyFix?cell(o.act.readyAt,o.readyFix,o.act.readyBy,'期限'):'<span class="dim">在庫出し</span>'}</td><td>${cell(o.act.shipAt,o.shipFix,o.act.shipBy,'予定')}</td><td>${cell(o.act.deliverAt,o.deliver,o.act.deliverBy,'予定')}</td>`}
     <td><span class="tag t-${o.status}">${o.status}</span></td></tr>`).join('')||'<tr><td colspan="7" class="dim">該当なし</td></tr>'}</table></div>
   <p class="note">「遅れあり」＝どれかの工程が予定より後に完了した受注。理由はタイムラインのメモに残る。CSVは表示中の条件で出力（会計・請求の突合用）。</p>`;
@@ -3246,7 +3248,7 @@ function trShipList(os){const rows=trShipRows(os);const nMiss=os.filter(o=>!trOf
     <label class="dim" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="trMiss" style="width:auto" ${TRV.miss?'checked':''}> 未記録だけ（${nMiss}件）</label></div>
     <div class="row" style="gap:8px"><span class="dim">${rows.length}件</span><button class="btn sm" id="trSCsv">CSVに書き出す</button></div></div>
   <table class="mgtab" style="margin-top:8px"><tr><th>①用意完了</th><th>No.</th><th>出荷先</th><th>出荷の中身</th><th>使った圃場</th><th>③納品</th><th>記録</th></tr>
-  ${rows.length?rows.map(o=>{const r=trOf(o.no);return `<tr data-tro="${o.no}" style="cursor:pointer" class="${r.length?'':'trrowmiss'}"><td>${mdw(o.act.readyAt)}</td><td>${o.no}</td><td><b>${esc(custOf(o.cust).name)}</b></td>
+  ${rows.length?rows.map(o=>{const r=trOf(o.no);return `<tr data-tro="${o.no}" style="cursor:pointer" class="${r.length?'':'trrowmiss'}"><td>${mdw(o.act.readyAt)}</td><td>${o.no}</td><td><b>${oIcon(o)}${esc(custOf(o.cust).name)}</b></td>
     <td style="font-size:12px">${esc(o.lines.map(l=>l.size+' '+l.pack).join('／'))}<div class="dim">${esc(trQty(o))}</div></td><td>${fcell(o)}</td><td>${mdw(o.deliver)}</td>
     <td class="dim" style="font-size:11px">${r.length?esc(r[0].by||'')+'<br>'+(r[0].at?mdhm(r[0].at):''):''}</td></tr>`}).join(''):'<tr><td colspan="7" class="dim">当てはまる出荷はありません</td></tr>'}</table></div>`}
 function trShipWire(os){const v=$('v-trace');
@@ -3279,7 +3281,7 @@ function renderTrace(){const v=$('v-trace');if(!TRV.ym){const t=TODAY;TRV.ym=`${
    ${list.length?list.map(a=>`<tr data-trf="${esc(a.id)}" class="${TRV.field===a.id?'on':''}" style="cursor:pointer"><td>${esc(a.area||'—')}</td><td><b>${esc(a.name)}</b></td><td><b>${a.n}</b>件</td><td>${a.cust.size}軒</td><td class="dim">${md(a.first)}〜${md(a.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="dim">この月の記録はありません</td></tr>'}</table></div>
   <div class="card">${sel?`<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(sel.name)} <span class="dim" style="font-size:13px;font-weight:400">${esc(sel.area)}　${y}年${m}月　${sel.n}件・${sel.cust.size}軒</span></h3><button class="btn sm" id="trCsv">CSVに書き出す</button></div>
     <input type="search" id="trQ" placeholder="出荷先・No.で絞り込み" value="${esc(TRV.q)}" style="margin:8px 0">
-    <table class="mgtab"><tr><th>①用意完了</th><th>No.</th><th>出荷先</th><th>出荷の中身</th><th>一緒に使った圃場</th><th>③納品</th></tr>${det.map(({o,r})=>`<tr data-tro="${o.no}" style="cursor:pointer"><td>${mdw(o.act.readyAt)}</td><td>${o.no}</td><td><b>${esc(custOf(o.cust).name)}</b></td><td style="font-size:12px">${esc(o.lines.map(l=>l.size+' '+l.pack).join('／'))}<div class="dim">${esc(trQty(o))}</div></td><td style="font-size:12px">${esc(others(o,r.id).join('・'))||'<span class="dim">なし</span>'}</td><td>${mdw(o.deliver)}</td></tr>`).join('')}</table>`
+    <table class="mgtab"><tr><th>①用意完了</th><th>No.</th><th>出荷先</th><th>出荷の中身</th><th>一緒に使った圃場</th><th>③納品</th></tr>${det.map(({o,r})=>`<tr data-tro="${o.no}" style="cursor:pointer"><td>${mdw(o.act.readyAt)}</td><td>${o.no}</td><td><b>${oIcon(o)}${esc(custOf(o.cust).name)}</b></td><td style="font-size:12px">${esc(o.lines.map(l=>l.size+' '+l.pack).join('／'))}<div class="dim">${esc(trQty(o))}</div></td><td style="font-size:12px">${esc(others(o,r.id).join('・'))||'<span class="dim">なし</span>'}</td><td>${mdw(o.deliver)}</td></tr>`).join('')}</table>`
     :'<p class="dim">左の表で圃場を押すと、その圃場の芋を「いつ・どこへ」出したかが出ます。</p>'}</div></div>`}
   <p class="note">圃場の一覧は、畝立て設計アプリの圃場（アグリノートの圃場名）を使っています。</p>`;
   $('trPrev').onclick=()=>{const d=new Date(y,m-2,1);TRV.ym=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;TRV.field='';renderTrace()};
