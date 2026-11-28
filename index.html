@@ -508,6 +508,14 @@ body.mgonly #grps,body.mgonly #kSw,body.mgonly #askBtn,body.mgonly #gearBtn,body
 .nhload{padding:40px 16px;text-align:center;color:var(--mute);font-size:13px}
 .nhout{background:var(--ok-soft);border:1px solid #cfe3c5;border-radius:12px;padding:10px 12px}
 .nhh3{margin-top:14px;font-size:14px}
+.nhpr{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.nhpron{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700}.nhpron input{width:auto}.nhpron .dim{font-weight:400;font-size:11.5px}
+.nhprh{font-size:12px;background:var(--ok-soft);border-radius:8px;padding:5px 8px;margin:8px 0 2px}
+.nhprt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.nhprt th{font-size:11px;font-weight:700;text-align:left;color:var(--dim,#6b6257);padding:2px 3px;border-bottom:1px solid var(--line)}
+.nhprt td{padding:5px 3px;border-bottom:1px solid var(--line);vertical-align:middle}.nhprt td .dim{font-size:11px}.nhprt tr.n td{border-bottom:0;padding:7px 3px 0}.nhprt td.q{white-space:nowrap}.nhprt td.a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:58px}
+.nhprt input{width:84px;text-align:right;padding:6px 6px;font-size:16px}.nhprt select{width:auto;padding:5px 4px;font-size:13px}
+.nhprs{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px}.nhprs label{font-size:12px}.nhprs select{width:auto;padding:5px 4px;font-size:13px}
+.nhprtot{border-collapse:collapse;font-size:13px}.nhprtot td{padding:2px 0 2px 14px;text-align:right;font-variant-numeric:tabular-nums}.nhprtot tr.big td{font-weight:700;font-size:15px;border-top:1px solid var(--line);padding-top:4px}
 .nhmail{margin-top:14px;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;background:#fff}.nhmail>summary{cursor:pointer;font-weight:800;font-size:14px;padding:2px 0}
 @media(max-width:900px){.nhg{grid-template-columns:1fr}.nhside{order:-1}.nhpaper iframe.nhpdf{height:70vh}}
 .dupbox{background:#fff8ec;border:1px solid #e3c78e;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12.5px}.dupbox.bad{background:#fdf1ee;border-color:#f0bfb2;color:#7a3a22}
@@ -933,7 +941,7 @@ function build(d){RAW=d;trBuild(d);d.recurring=d.recurring||[];d.formInbox=d.for
   ITEMS=d.items.filter(r=>r['有効']!==false&&r['品目名']).sort((a,b)=>(Number(a['表示順'])||99)-(Number(b['表示順'])||99)).map(r=>({cat:r['カテゴリ']||'青果',name:String(r['品目名']),sizes:splitPipe(r['規格候補']),bagSizes:splitPipe(r['袋詰本数候補']),
     packs:splitPipe(r['荷姿候補']).map(x=>{const p=x.split(':').map(v=>v.trim());const per=p[2]!==undefined&&p[2]!==''?Number(p[2]):'';return {n:p[0],u:p[1]||'kg',per,bag:/袋詰/.test(p[0]),adj:/袋詰|野菜コンテナ/.test(p[0])}})}));
   ITEMS.forEach(it=>{if(!it.sizes.length)it.sizes=['—'];if(!it.packs.length)it.packs=[{n:'バラ',u:'kg',per:''}]});
-  CUST=d.customers.filter(r=>r['コード']).map(r=>({code:String(r['コード']),name:String(r['顧客名']||''),kind:r['区分']||'',cats:splitPipe(r['カテゴリ']),zip:r['郵便番号']||'',addr1:r['住所1']||'',addr2:r['住所2']||'',addr:[r['住所1'],r['住所2']].filter(Boolean).join(' '),attn:r['宛名']||'',tel:r['電話']||'',billName:r['請求宛名']||'',billAttn:r['請求担当']||'',billZip:r['請求郵便番号']||'',billAddr:r['請求住所']||'',mail:r['メール']||'',mailCc:r['メールCC']||'',mailName:r['メール宛名']||'',billMemo:r['請求メモ']||'',honor:r['敬称']==='様'?'様':'御中',nhSend:r['納品書送付']==='送る',nhFrom:String(r['納品書送付開始']||'').slice(0,10),bank:String(r['振込先']||''),billHow:r['請求方法']==='月末まとめ'?'月末まとめ':'都度',taxMode:r['税の既定']==='内税'?'内税':'外税',fax:r['FAX']||'',method:r['配送方法']||'宅配便',carrier:r['標準運送会社']||'',lead:Number(r['配送日数'])||1,hours:r['受入時間']||'',closed:r['受入不可日']||'',pack:r['標準荷姿']||'',active:r['有効']!==false,reg:r['登録区分']||'継続',since:String(r['取引開始']||'').slice(0,7),note:r['備考']||'',src:r['登録元']||'',conf:pdt(r['確認日時']),mgLead:r['ペースト配送日数']===''||r['ペースト配送日数']===undefined||r['ペースト配送日数']===null?'':Number(r['ペースト配送日数'])}));
+  CUST=d.customers.filter(r=>r['コード']).map(r=>({code:String(r['コード']),name:String(r['顧客名']||''),kind:r['区分']||'',cats:splitPipe(r['カテゴリ']),zip:r['郵便番号']||'',addr1:r['住所1']||'',addr2:r['住所2']||'',addr:[r['住所1'],r['住所2']].filter(Boolean).join(' '),attn:r['宛名']||'',tel:r['電話']||'',billName:r['請求宛名']||'',billAttn:r['請求担当']||'',billZip:r['請求郵便番号']||'',billAddr:r['請求住所']||'',mail:r['メール']||'',mailCc:r['メールCC']||'',mailName:r['メール宛名']||'',billMemo:r['請求メモ']||'',honor:r['敬称']==='様'?'様':'御中',nhSend:r['納品書送付']==='送る',nhPrice:r['納品書金額']==='入れる',nhFrom:String(r['納品書送付開始']||'').slice(0,10),bank:String(r['振込先']||''),billHow:r['請求方法']==='月末まとめ'?'月末まとめ':'都度',taxMode:r['税の既定']==='内税'?'内税':'外税',fax:r['FAX']||'',method:r['配送方法']||'宅配便',carrier:r['標準運送会社']||'',lead:Number(r['配送日数'])||1,hours:r['受入時間']||'',closed:r['受入不可日']||'',pack:r['標準荷姿']||'',active:r['有効']!==false,reg:r['登録区分']||'継続',since:String(r['取引開始']||'').slice(0,7),note:r['備考']||'',src:r['登録元']||'',conf:pdt(r['確認日時']),mgLead:r['ペースト配送日数']===''||r['ペースト配送日数']===undefined||r['ペースト配送日数']===null?'':Number(r['ペースト配送日数'])}));
   STAFF=d.staff.filter(r=>r['名前']&&r['有効']!==false).sort((a,b)=>(Number(a['表示順'])||99)-(Number(b['表示順'])||99)).map(r=>({n:String(r['名前']),role:r['区分']||'パート',dow:splitPipe(r['曜日']).map(Number),f:Number(r['開始'])||9,t:Number(r['終了'])||15,brk:Number(r['休憩分'])||0,cnt:Number(r['人数'])||1,wage:(r['時給']===''||r['時給']==='min'||r['時給']===undefined)?'min':Number(r['時給'])}));
   SHIFT={};SHIFT_CHANGED=new Set();d.shifts.forEach(r=>{if(!r['日付']||!r['名前'])return;const k=String(r['日付']).slice(0,10)+'|'+r['名前'];
     if(r['開始']===''||r['開始']===null||r['開始']===undefined)SHIFT[k]=null;else{const v=[Number(r['開始']),Number(r['終了']),Number(r['休憩分'])||0];if(r['人数']!==''&&r['人数']!==null&&r['人数']!==undefined)v.push(Number(r['人数']));SHIFT[k]=v}
@@ -1866,15 +1874,15 @@ function openCustEdit(c){
     <label>標準運送会社</label><select id="ce_carrier"><option value="">—</option>${CARRIERS.map(x=>`<option ${x===c.carrier?'selected':''}>${esc(x)}</option>`).join('')}</select>
     ${f('lead','配送日数',c.lead)}${f('hours','受入時間',c.hours,'8:00-11:00')}${f('closed','受入不可日',c.closed,'日祝')}${f('pack','標準荷姿',c.pack)}${f('note','備考（毎回の申し送り）',c.note)}${ivAllowed()?`<label>請求メモ<br><span class="dim" style="font-weight:400;font-size:11px">送料・単価・個別対応</span></label><textarea id="ce_billMemo" rows="3" placeholder="請求を使える人だけに見えます">${esc(c.billMemo)}</textarea>`:''}
     <label style="grid-column:1/-1;font-weight:800;margin-top:6px;border-top:1px solid var(--line);padding-top:8px">請求先 <span class="dim" style="font-weight:400;font-size:12px">空のところは、顧客名・基本の住所を使います（請求書の宛先になります）</span></label>
-    <label>宛名の敬称</label><select id="ce_honor"><option ${honorOf(c)==='御中'?'selected':''}>御中</option><option ${honorOf(c)==='様'?'selected':''}>様</option></select><label>請求書の出し方</label><select id="ce_billHow"><option ${c.billHow!=='月末まとめ'?'selected':''}>都度</option><option ${c.billHow==='月末まとめ'?'selected':''}>月末まとめ</option></select>${ivAllowed()&&banks().length>1?`<label>振込先の既定</label><select id="ce_bank">${banks().map(b=>`<option value="${esc(b.id)}" ${bankDef(c)===String(b.id)?'selected':''}>${esc(b.label)}</option>`).join('')}</select>`:''}<label>納品書</label><select id="ce_nhSend"><option value="" ${c.nhSend?'':'selected'}>送らない</option><option value="送る" ${c.nhSend?'selected':''}>送る（納品済になったら「送る待ち」に出す）</option></select><label>消費税の既定</label><select id="ce_taxMode"><option value="外税" ${c.taxMode!=='内税'?'selected':''}>外税（単価は税抜）</option><option value="内税" ${c.taxMode==='内税'?'selected':''}>内税（単価は税込）</option></select>
+    <label>宛名の敬称</label><select id="ce_honor"><option ${honorOf(c)==='御中'?'selected':''}>御中</option><option ${honorOf(c)==='様'?'selected':''}>様</option></select><label>請求書の出し方</label><select id="ce_billHow"><option ${c.billHow!=='月末まとめ'?'selected':''}>都度</option><option ${c.billHow==='月末まとめ'?'selected':''}>月末まとめ</option></select>${ivAllowed()&&banks().length>1?`<label>振込先の既定</label><select id="ce_bank">${banks().map(b=>`<option value="${esc(b.id)}" ${bankDef(c)===String(b.id)?'selected':''}>${esc(b.label)}</option>`).join('')}</select>`:''}<label>納品書</label><select id="ce_nhSend"><option value="" ${c.nhSend?'':'selected'}>送らない</option><option value="送る" ${c.nhSend?'selected':''}>送る（納品済になったら「送る待ち」に出す）</option></select><label>納品書の金額</label><select id="ce_nhPrice"><option value="" ${c.nhPrice?'':'selected'}>入れない（数量だけの納品書）</option><option value="入れる" ${c.nhPrice?'selected':''}>入れる（単価を入れて、税込合計まで載せる）</option></select><label>消費税の既定</label><select id="ce_taxMode"><option value="外税" ${c.taxMode!=='内税'?'selected':''}>外税（単価は税抜）</option><option value="内税" ${c.taxMode==='内税'?'selected':''}>内税（単価は税込）</option></select>
     ${f('billName','請求先の宛名',c.billName,'例：株式会社○○ 経理部')}${f('billAttn','請求の担当者',c.billAttn,'例：経理ご担当 佐藤様')}${f('billZip','請求先 〒',c.billZip)}${f('billAddr','請求先 住所',c.billAddr,'基本の住所と違うときだけ')}
     <label>有効</label><select id="ce_active"><option value="1" ${c.active?'selected':''}>はい</option><option value="0" ${!c.active?'selected':''}>いいえ（候補に出さない）</option></select></div>
     <p class="dim" id="ceErr" style="color:var(--bad)"></p><button class="btn acc blk" id="ceOk">保存する</button><div class="acts"><button class="btn" id="ceNo">閉じる</button></div>`);
   $('ce_cats').onclick=e=>{const b=e.target.closest('.chip');if(b)b.classList.toggle('on')};$('ceNo').onclick=closeModal;
   $('ceOk').onclick=async()=>{const g=id=>$('ce_'+id).value;const cats=[...$('ce_cats').querySelectorAll('.on')].map(b=>b.dataset.c);
     const bad=mailBad(g('mail')).concat(mailBad(g('mailCc')));if(bad.length){$('ceErr').textContent='メールアドレスの形が正しくありません：'+bad.join('、');return}
-    const row={'コード':c.code,'顧客名':g('name'),'区分':g('kind'),'カテゴリ':cats.join('|'),'郵便番号':g('zip'),'住所1':g('addr1'),'住所2':g('addr2'),'宛名':g('attn'),'電話':g('tel'),'メール':mailNorm(g('mail')),'メールCC':mailNorm(g('mailCc')),'メール宛名':g('mailName').trim(),'FAX':g('fax'),'配送方法':g('method'),'標準運送会社':g('carrier'),'配送日数':Number(g('lead'))||1,'受入時間':g('hours'),'受入不可日':g('closed'),'標準荷姿':g('pack'),'有効':g('active')==='1','登録区分':g('reg'),'備考':g('note'),'請求宛名':g('billName').trim(),'請求担当':g('billAttn').trim(),'請求郵便番号':g('billZip').trim(),'請求住所':g('billAddr').trim(),'請求方法':g('billHow'),'税の既定':g('taxMode'),'敬称':g('honor'),'納品書送付':g('nhSend'),'納品書送付開始':g('nhSend')==='送る'?(c.nhSend&&c.nhFrom?c.nhFrom:ymd(TODAY)):''};if($('ce_bank'))row['振込先']=$('ce_bank').value;if($('ce_billMemo'))row['請求メモ']=$('ce_billMemo').value.trim();
-    Object.assign(c,{name:row['顧客名'],kind:row['区分'],cats,reg:row['登録区分'],zip:row['郵便番号'],addr1:row['住所1'],addr2:row['住所2'],addr:[row['住所1'],row['住所2']].filter(Boolean).join(' '),attn:row['宛名'],tel:row['電話'],mail:row['メール'],mailCc:row['メールCC'],mailName:row['メール宛名'],billName:row['請求宛名'],billAttn:row['請求担当'],billZip:row['請求郵便番号'],billAddr:row['請求住所'],billHow:row['請求方法'],taxMode:row['税の既定'],honor:row['敬称']==='様'?'様':'御中',nhSend:row['納品書送付']==='送る',nhFrom:row['納品書送付開始'],bank:row['振込先']===undefined?c.bank:row['振込先'],billMemo:row['請求メモ']!==undefined?row['請求メモ']:c.billMemo,fax:row['FAX'],method:row['配送方法'],carrier:row['標準運送会社'],lead:row['配送日数'],hours:row['受入時間'],closed:row['受入不可日'],pack:row['標準荷姿'],note:row['備考'],active:row['有効']});
+    const row={'コード':c.code,'顧客名':g('name'),'区分':g('kind'),'カテゴリ':cats.join('|'),'郵便番号':g('zip'),'住所1':g('addr1'),'住所2':g('addr2'),'宛名':g('attn'),'電話':g('tel'),'メール':mailNorm(g('mail')),'メールCC':mailNorm(g('mailCc')),'メール宛名':g('mailName').trim(),'FAX':g('fax'),'配送方法':g('method'),'標準運送会社':g('carrier'),'配送日数':Number(g('lead'))||1,'受入時間':g('hours'),'受入不可日':g('closed'),'標準荷姿':g('pack'),'有効':g('active')==='1','登録区分':g('reg'),'備考':g('note'),'請求宛名':g('billName').trim(),'請求担当':g('billAttn').trim(),'請求郵便番号':g('billZip').trim(),'請求住所':g('billAddr').trim(),'請求方法':g('billHow'),'税の既定':g('taxMode'),'敬称':g('honor'),'納品書金額':g('nhPrice'),'納品書送付':g('nhSend'),'納品書送付開始':g('nhSend')==='送る'?(c.nhSend&&c.nhFrom?c.nhFrom:ymd(TODAY)):''};if($('ce_bank'))row['振込先']=$('ce_bank').value;if($('ce_billMemo'))row['請求メモ']=$('ce_billMemo').value.trim();
+    Object.assign(c,{name:row['顧客名'],kind:row['区分'],cats,reg:row['登録区分'],zip:row['郵便番号'],addr1:row['住所1'],addr2:row['住所2'],addr:[row['住所1'],row['住所2']].filter(Boolean).join(' '),attn:row['宛名'],tel:row['電話'],mail:row['メール'],mailCc:row['メールCC'],mailName:row['メール宛名'],billName:row['請求宛名'],billAttn:row['請求担当'],billZip:row['請求郵便番号'],billAddr:row['請求住所'],billHow:row['請求方法'],taxMode:row['税の既定'],honor:row['敬称']==='様'?'様':'御中',nhSend:row['納品書送付']==='送る',nhPrice:row['納品書金額']==='入れる',nhFrom:row['納品書送付開始'],bank:row['振込先']===undefined?c.bank:row['振込先'],billMemo:row['請求メモ']!==undefined?row['請求メモ']:c.billMemo,fax:row['FAX'],method:row['配送方法'],carrier:row['標準運送会社'],lead:row['配送日数'],hours:row['受入時間'],closed:row['受入不可日'],pack:row['標準荷姿'],note:row['備考'],active:row['有効']});
     closeModal();renderCust();await save('saveCustomer',{customer:row},'顧客情報を保存しました')};
 }
 
@@ -3053,9 +3061,31 @@ async function nhTabPdf(num,ver){const w=window.open('','_blank');if(w){try{w.do
   try{const b=await nhBlob(num,ver);if(w)w.location.href=b.url;else location.href=b.url}catch(e){if(w)w.close();errBar('PDFを開けませんでした：'+e.message)}}
 const nhIsRe=r=>r['再発行']===true||String(r['再発行']).toUpperCase()==='TRUE';
 const nhShown=(num,r)=>num+(nhIsRe(r)?'-'+r['版']:'');
+/* ── 納品書の金額 ── サーバーの nhOrder_／nhOpts_ と同じ並び・同じ数量にする */
+function nhLines(kind,no){if(kind==='paste'){const o=MGO.find(x=>x.no===no);const out=[];((o&&o.lines)||[]).forEach(l=>{if(l.box)out.push({name:l.item+'　'+l.spec+'×'+MG_PER+'pc',pack:'箱（冷凍）',key:l.item+'|箱',opts:[{u:'箱',q:l.box}],rate:8});if(l.bara)out.push({name:l.item+'　'+l.spec+'　ばら',pack:'ばら（冷凍）',key:l.item+'|ばら',opts:[{u:'pc',q:l.bara}],rate:8})});return out}
+  const o=ORDERS.find(x=>x.no===no);return ((o&&o.lines)||[]).map(l=>{const b=Number(l.boxes)||0,q=Number(l.qty)||0,u=String(l.unit||'kg');const opts=[];if(b)opts.push({u:'箱',q:b});if(q&&(u!=='箱'||!b))opts.push({u,q});
+    return {name:[l.item,l.size].filter(Boolean).join(' '),pack:l.pack||'',key:[l.item,l.size,l.pack].map(v=>String(v??'')).join('|'),opts:opts.length?opts:[{u,q}],rate:['焼酎','苗'].includes(l.item)?10:8}})}
+const nhPrNum=v=>{let t=han(v).replace(/[,，\s¥￥円]/g,'').replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'');return t};
+const nhSaved=r=>{try{const j=r&&r['金額']?JSON.parse(r['金額']):null;return j&&Array.isArray(j.L)?j:null}catch(e){return null}};
+const nhTotalOf=r=>{const j=nhSaved(r);return j?Number(j.total)||0:null};
+const nhCustOfRow=r=>{const no=String(r.NO||'');const o=String(r['種類'])==='ペースト'?MGO.find(x=>x.no===no):ORDERS.find(x=>x.no===no);return o?o.cust:''};
+/* 最初の値：①この納品書の前の版 ②同じ会社・同じ品目で、前に入れた単価（いちばん新しいもの） ③空 */
+function nhPrInit(NL,cust,c,last,num){const mk=(on,mode)=>({on,mode,hint:'',L:NL.map(l=>({u:l.opts[0].u,p:'',r:l.rate}))});
+  const sv=nhSaved(last);
+  if(last){const P=mk(!!sv,sv?sv.mode:(c.taxMode==='内税'?'内税':'外税'));if(sv&&sv.L.length===NL.length){sv.L.forEach((z,i)=>{if(NL[i].opts.some(o=>o.u===z.u)){P.L[i]={u:z.u,p:String(z.p),r:Number(z.r)===10?10:8}}});P.hint='いまの納品書に入れた単価を入れてあります。'}return P}
+  const P=mk(!!c.nhPrice,c.taxMode==='内税'?'内税':'外税');
+  const prev={};let from=null;((RAW&&RAW.nouhin)||[]).filter(r=>String(r['納品書番号'])!==num&&nhSaved(r)&&nhCustOfRow(r)===cust).sort((a,b)=>String(a['発行日時'])<String(b['発行日時'])?-1:1).forEach(r=>{nhSaved(r).L.forEach(z=>{prev[z.k+'|'+z.u]={z,r}})});
+  let n=0;NL.forEach((l,i)=>{for(const o of l.opts){const h=prev[l.key+'|'+o.u];if(h){P.L[i]={u:o.u,p:String(h.z.p),r:Number(h.z.r)===10?10:8};n++;if(!from||String(h.r['発行日時'])>String(from['発行日時']))from=h.r;break}}});
+  if(n)P.hint=`前回の単価を入れてあります（${n}／${NL.length}行・${String(from['納品書番号'])} ${String(from['発行日時']).slice(5,10).replace('-','/')}）。違うときだけ直してください。`;
+  else if(P.on)P.hint='この会社で前に入れた単価がないので、空から入れてください。';
+  return P}
+function nhPrCalc(NL,P){let miss=0;const amts=NL.map((l,i)=>{const z=P.L[i];const o=l.opts.find(y=>y.u===z.u)||l.opts[0];const s=String(z.p).trim();const p=Number(s);if(!s||!isFinite(p)||p<0){miss++;return null}return Math.floor(o.q*p)});
+  return {miss,amts,calc:inv2Calc(amts.map((a,i)=>({rate:P.L[i].r,amt:a||0})),P.mode)}}
+const nhPrPay=P=>P&&P.on?{on:true,mode:P.mode,L:P.L.map(z=>({u:z.u,p:z.p,r:z.r}))}:null;
 const nhAt=v=>String(v||'').replace('T',' ').slice(5,16);
 function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNum(kind,no);const rs=nhRows(num);const last=rs[rs.length-1];const c=custOf(x.cust)||{};
   const S=nhOpen.S&&nhOpen.S.num===num?nhOpen.S:(nhOpen.S={num,saveMail:!c.mail,to:last&&String(last['宛名']||'').trim()?String(last['宛名']):x.name+'　'+honorOf(c),memo:last?String(last['備考']||''):'',mail:c.mail||'',cc:c.mailCc||'',mailName:c.mailName||x.name+'　'+honorOf(c),tpl:null,subject:'',body:'',touched:false,bcc:true,pv:last?'pdf':'draft',mailOpen:false});
+  const NL=nhLines(kind,no);if(!S.pr)S.pr=nhPrInit(NL,x.cust,c,last,num);
   const tpls=tplList('納品書');if(!tpls.some(t=>String(t.ID)===String(S.tpl)))S.tpl=String(tpls[0].ID);
   const fillCtx=()=>({'宛名':S.mailName.trim()||x.name+'　'+honorOf(c),'顧客名':x.name,'納品日':`${x.deliver.getMonth()+1}月${x.deliver.getDate()}日`,'納品書番号':last?nhShown(num,last):num,'送信者':ME});
   const fillTpl=()=>{const t=tpls.find(z=>String(z.ID)===String(S.tpl))||tpls[0];S.subject=tplFill(t['件名'],fillCtx());S.body=tplFill(t['本文'],fillCtx());S.touched=false};
@@ -3071,12 +3101,13 @@ function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNu
     <p class="dim" style="font-size:11.5px;margin-top:4px" id="nhPvNote"></p>
   </div>
   <div class="nhside">
-  ${last?`<div class="nhout"><div><b>${esc(nhShown(num,last))}</b> <span class="dim">第${lv}版・${esc(nhAt(last['発行日時']))} ${esc(last['発行者'])}</span><br><span style="font-size:12px" class="${last['送信日時']?'':'dim'}">${last['送信日時']?'送信済 '+esc(nhAt(last['送信日時']))+' → '+esc(last['送信先']):'まだ送っていません'}</span></div>
+  ${last?`<div class="nhout"><div><b>${esc(nhShown(num,last))}</b> <span class="dim">第${lv}版・${esc(nhAt(last['発行日時']))} ${esc(last['発行者'])}</span>${nhTotalOf(last)!==null?`　<b>税込 ${fmt(nhTotalOf(last))}円</b>`:'　<span class="dim">金額なし</span>'}<br><span style="font-size:12px" class="${last['送信日時']?'':'dim'}">${last['送信日時']?'送信済 '+esc(nhAt(last['送信日時']))+' → '+esc(last['送信先']):'まだ送っていません'}</span></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" id="nhDl">PDFを保存</button><button class="btn" id="nhTab">新しいタブで開く（印刷）</button></div></div>`:''}
   ${rs.length>1?`<details class="nhh"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">前の版（${rs.length-1}件）</summary>${rs.slice(0,-1).reverse().map(r=>`<div class="row" style="gap:6px;padding:4px 0;border-top:1px solid var(--line);font-size:12px"><b>${esc(nhShown(num,r))}</b><span class="dim">第${r['版']}版${nhIsRe(r)?'・再発行':''}・${esc(nhAt(r['発行日時']))} ${esc(r['発行者'])}${r['送信日時']?'・送信済 → '+esc(r['送信先']):''}</span><span style="flex:1"></span><button class="btn sm" data-dl="${r['版']}">保存</button></div>`).join('')}</details>`:''}
   <h3 class="nhh3">${last?'作り直す':'① 作る'}</h3>
   <label class="lbl">宛名</label><input id="nhTo" value="${esc(S.to)}">
   <label class="lbl">備考（空なら載せない）</label><textarea id="nhMemo" rows="2" placeholder="例：発注番号、店舗名 など">${esc(S.memo)}</textarea>
+  <div id="nhPrW" class="nhpr"></div>
   ${last?`<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="nhRe" style="width:auto" ${S.re===undefined?(last['送信日時']?'checked':''):(S.re?'checked':'')}> PDFに「再発行」と入れる（前の版をお客様に送ったとき）</label><div class="dim" style="font-size:11.5px">入れないと、番号も見た目も最初の納品書と同じになります（テストで作り直したときなど）</div>`:''}
   <p class="dim" style="font-size:11.5px;margin-top:6px">宛名・備考を変えて欄を離れると、見本がその内容に変わります。</p>
   <button class="btn ${last?'':'acc blk'}" id="nhMake" style="margin-top:8px">${last?'この内容で作り直す':'この内容でPDFを作る'}</button>
@@ -3102,7 +3133,8 @@ function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNu
   const showPv=async()=>{const tok=nhOpen.tok=(nhOpen.tok||0)+1;box.innerHTML='<div class="nhload">読み込んでいます…</div>';box.style.height='';
     try{if(S.pv==='pdf'&&last){const b=await nhBlob(num,lv);if(tok!==nhOpen.tok)return;
         box.innerHTML=`<iframe class="nhpdf" src="${b.url}#view=FitH" title="納品書PDF"></iframe>`;note.textContent='保存してあるPDFそのものです。うまく出ないときは「新しいタブで開く」で見てください。'}
-      else{const r=await api('nouhinPreview',{kind,no,to:S.to,memo:S.memo,reissue:!!S.re});if(tok!==nhOpen.tok)return;
+      else if(S.pr.on&&nhPrCalc(NL,S.pr).miss){box.innerHTML='<div class="nhload">単価をぜんぶ入れると、金額入りの見本がここに出ます</div>';note.textContent=''}
+      else{const r=await api('nouhinPreview',{kind,no,to:S.to,memo:S.memo,reissue:!!S.re,price:nhPrPay(S.pr)});if(tok!==nhOpen.tok)return;
         const f=document.createElement('iframe');f.className='nhdoc';f.title='納品書の見本';box.innerHTML='';box.appendChild(f);
         f.srcdoc=r.html.replace('\x3c/head>','\x3cstyle>html{background:#fff}body{margin:0;padding:14mm 13mm}\x3c/style>\x3c/head>');fit();/* 「<」は \x3c で書く（HTMLの中のスクリプトに head の閉じタグをそのまま書かない） */
         note.textContent=`見本です（まだ保存していません）。PDFと同じ作り方で出しています。作ると番号は ${r.num}${r.re?'（再発行）':''}、発行日は作った日になります。`}}
@@ -3112,6 +3144,32 @@ function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNu
   const toDraft=()=>{keep();S.pv='draft';const t=$('nhPvTab');t.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z.dataset.p==='draft'));showPv()};
   /* 打つたびではなく、欄を離れたとき（change）に見本を作り直す（サーバーへの問い合わせを増やさない） */
   ['nhTo','nhMemo'].forEach(id=>{$(id).onchange=toDraft});if($('nhRe'))$('nhRe').onchange=toDraft;
+  /* 金額：単価だけ入力。金額・消費税・税込合計は計算。打っている間は欄を作り直さない（合計だけ書き換える）。欄を離れたら見本を作り直す */
+  const prW=$('nhPrW');
+  const prTot=()=>{const P=S.pr;const k=nhPrCalc(NL,P);NL.forEach((l,i)=>{const e=prW.querySelector(`[data-pra="${i}"]`);if(e)e.textContent=k.amts[i]===null?'—':fmt(k.amts[i])});
+    const t=$('nhPrTot');if(!t)return;const c2=k.calc;const both=c2.has8&&c2.has10;const row=(a,b,big)=>`<tr class="${big?'big':''}"><td>${a}</td><td>${fmt(b)} 円</td></tr>`;
+    t.innerHTML=c2.mode==='内税'?row('合計（税込）',c2.total,true)+(c2.has8?row(`うち消費税（8%）`,c2.t8):'')+(c2.has10?row('うち消費税（10%）',c2.t10):''):row('小計（税抜）',c2.net)+(c2.has8?row('消費税（8%）',c2.t8):'')+(c2.has10?row('消費税（10%）',c2.t10):'')+row('税込合計',c2.total,true);
+    $('nhPrErr').textContent=k.miss?`単価が入っていない行が ${k.miss}つあります（入れるまで作れません）`:''};
+  const prDraw=()=>{const P=S.pr;
+    prW.innerHTML=`<label class="nhpron"><input type="checkbox" id="nhPrOn" ${P.on?'checked':''}> 金額を入れる <span class="dim">（この会社の設定：${c.nhPrice?'入れる':'入れない'}）</span></label>`+(P.on?`<div class="nhprb">
+      ${P.hint?`<div class="nhprh">${esc(P.hint)}</div>`:''}
+      <table class="nhprt"><tr><th>数量</th><th>単価（円）</th><th>税</th><th style="text-align:right">金額（円）</th></tr>${NL.map((l,i)=>{const z=P.L[i];return `<tr class="n"><td colspan="4"><b>${esc(l.name)}</b>${l.pack?` <span class="dim">${esc(l.pack)}</span>`:''}</td></tr><tr>
+        <td class="q">${l.opts.length>1?`<select data-pru="${i}">${l.opts.map(o=>`<option value="${esc(o.u)}" ${o.u===z.u?'selected':''}>${fmt(o.q)} ${esc(o.u)}</option>`).join('')}</select>`:`${fmt(l.opts[0].q)} ${esc(l.opts[0].u)}`}</td>
+        <td><input data-prp="${i}" value="${esc(z.p)}" inputmode="decimal" autocomplete="off" placeholder="単価"></td>
+        <td><select data-prr="${i}"><option value="8" ${z.r===10?'':'selected'}>8%</option><option value="10" ${z.r===10?'selected':''}>10%</option></select></td>
+        <td class="a" data-pra="${i}"></td></tr>`}).join('')}</table>
+      <div class="nhprs"><label>税の計算 <select id="nhPrMode"><option ${P.mode==='内税'?'':'selected'}>外税</option><option ${P.mode==='内税'?'selected':''}>内税</option></select></label><table class="nhprtot" id="nhPrTot"></table></div>
+      <div class="dim" style="font-size:11.5px">単価は「数量」の単位あたり（箱なら1箱の値段）。1円未満は切り捨て。税の計算は請求書と同じです。</div>
+      <p id="nhPrErr" style="color:var(--bad);font-size:12.5px;margin-top:4px"></p></div>`:`<div class="dim" style="font-size:11.5px;margin-top:2px">入れないときは、今までどおり数量だけの納品書になります。</div>`);
+    $('nhPrOn').onchange=e=>{P.on=e.target.checked;prDraw();toDraft()};
+    if(!P.on)return;
+    prW.querySelectorAll('[data-prp]').forEach(el=>{const i=Number(el.dataset.prp);imeIn(el,()=>{P.L[i].p=nhPrNum(el.value);prTot()});
+      el.onchange=()=>{const v=nhPrNum(el.value);P.L[i].p=v;if(el.value!==v)el.value=v;prTot();toDraft()}});
+    prW.querySelectorAll('[data-pru]').forEach(el=>{el.onchange=()=>{P.L[Number(el.dataset.pru)].u=el.value;prTot();toDraft()}});
+    prW.querySelectorAll('[data-prr]').forEach(el=>{el.onchange=()=>{P.L[Number(el.dataset.prr)].r=Number(el.value)===10?10:8;prTot();toDraft()}});
+    $('nhPrMode').onchange=e=>{P.mode=e.target.value==='内税'?'内税':'外税';prTot();toDraft()};
+    prTot()};
+  prDraw();
   if($('nhDl'))$('nhDl').onclick=()=>nhSavePdf(num,lv);
   if($('nhTab'))$('nhTab').onclick=()=>nhTabPdf(num,lv);
   $('modal').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>nhSavePdf(num,Number(b.dataset.dl)));
@@ -3130,7 +3188,7 @@ function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNu
     $('nhRefill').onclick=()=>{keep();fillTpl();$('nhSub').value=S.subject;$('nhBody').value=S.body;toast('件名と本文を入れ直しました')};
     saveBox()}
   $('nhClose').onclick=()=>{nhOpen.S=null;nhOpen.tok=(nhOpen.tok||0)+1;closeModal();if(TAB==='nh')renderNh()};
-  $('nhMake').onclick=async()=>{keep();busy(true);try{const r=await api('nouhinMake',{kind,no,to:S.to,memo:S.memo,reissue:!!S.re});RAW.nouhin=(RAW.nouhin||[]).concat([r]);
+  $('nhMake').onclick=async()=>{keep();if(S.pr.on&&nhPrCalc(NL,S.pr).miss){const e=$('nhPrErr');if(e){e.textContent='単価が入っていない行があります。入れるか、「金額を入れる」のチェックを外してください';e.scrollIntoView({block:'center'})}return}busy(true);try{const r=await api('nouhinMake',{kind,no,to:S.to,memo:S.memo,reissue:!!S.re,price:nhPrPay(S.pr)});RAW.nouhin=(RAW.nouhin||[]).concat([r]);
       const ev={NO:no,'日時':r['発行日時'],'種別':'納品書','担当':ME,'内容':'発行 '+num+(Number(r['版'])>1?'（第'+r['版']+'版・'+(r['再発行']?'再発行と記載':'再発行の記載なし')+'）':'')};if(kind==='paste')RAW.mgEvents.push(ev);else RAW.events.push(Object.assign({'遅れ日数':0,'予定日':''},ev));build(RAW);render();
       S.re=undefined;S.pv='pdf';nhOpen(kind,no,`${nhShown(num,r)} を作りました。見本の欄に、保存したPDFを出しています。「PDFを保存」で手元に保存、「メールで送る」で送れます`)}catch(e){errBar('納品書を作れませんでした：'+e.message)}finally{busy(false)}};
   const sb=$('nhSend');if(sb)sb.onclick=async()=>{keep();const err=m=>{$('nhErr').textContent=m};
