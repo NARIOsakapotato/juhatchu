@@ -1554,15 +1554,15 @@ $('fSave').onclick=async()=>{
     if(F.editNo){const o=ORDERS.find(x=>x.no===F.editNo);const before=o.kg;const tmp={lines};const m=`明細変更：${lines.map(l=>`${l.item} ${l.size} ${fmt(l.qty)}${l.unit}`).join('／')}${before!==lines.filter(l=>l.unit==='kg').reduce((s,l)=>s+l.qty,0)?`　計 ${fmt(before)} → ${fmt(lines.filter(l=>l.unit==='kg').reduce((s,l)=>s+l.qty,0))}kg`:''}`;
       const custChg=newCustomer?`顧客変更：${custOf(o.cust)?custOf(o.cust).name:o.cust} → ${newCustomer['顧客名']}（新規）　`:(F.cust!==o.cust?`顧客変更：${custOf(o.cust)?custOf(o.cust).name:o.cust} → ${custOf(F.cust).name}　`:'');
       const r=await save('saveOrder',{no:o.no,newCustomer,order:{'顧客コード':newCustomer?'':F.cust,'納品日':$('fDeliver').value,'申し送り':$('fNote').value,'配送方法':$('fMethod').value,'運送会社':$('fCarrier').value,'営業担当':sales,'送り先別':alt,'納品先ID':destId,'カテゴリ':F.cat,'注文区分':F.kind||''},lines:lrows,event:{'種別':'内容変更','担当':sales+'（営業）','内容':custChg+m}},`${o.no} を更新しました（変更はタイムラインに残ります）`);mergeOne(r);
-      if(recList.length){const res=await saveRec(recList,(r&&r.custCode)||F.cust||o.cust,null,sales,alt,lrows);toast(`${o.no} を更新し、先の分 ${res.created.length}件を作りました${res.skipped.length?`（${res.skipped.length}件はすでにあるので作らず）`:''}`)}
+      if(recList.length){const res=await saveRec(recList,(r&&r.custCode)||F.cust||o.cust,null,sales,alt,lrows,destId);toast(`${o.no} を更新し、先の分 ${res.created.length}件を作りました${res.skipped.length?`（${res.skipped.length}件はすでにあるので作らず）`:''}`)}
       build(RAW);render()}
-    else if(F.kind==='定期'){const res=await saveRec([$('fDeliver').value,...recList.filter(x=>x!==$('fDeliver').value)],F.cust||'',newCustomer,sales,alt,lrows);build(RAW);render();
+    else if(F.kind==='定期'){const res=await saveRec([$('fDeliver').value,...recList.filter(x=>x!==$('fDeliver').value)],F.cust||'',newCustomer,sales,alt,lrows,destId);build(RAW);render();
       toast(`定期 ${res.created.length}件を登録しました（${md(new Date($('fDeliver').value+'T00:00:00'))}〜${md(new Date($('fRecTo').value+'T00:00:00'))}）${res.skipped.length?`　${res.skipped.length}件はすでにあるので作らず`:''}`)}
     else{const r=await save('saveOrder',{order:{'顧客コード':F.cust||'','カテゴリ':F.cat,'納品日':$('fDeliver').value,'配送方法':$('fMethod').value,'運送会社':$('fCarrier').value,'営業担当':sales,'申し送り':$('fNote').value,'送り先別':alt,'納品先ID':destId,'状態':'受注','注文区分':F.kind,'確定日時':dts(new Date()),'確定者':sales},lines:lrows,newCustomer,recurring,event:{'種別':'受注','担当':sales+'（営業）','内容':`新規登録　③納品 ${$('fDeliver').value.slice(5).replace('-','/')}${$('fNote').value?`　申し送り「${$('fNote').value}」`:''}`}},null);
       mergeSaved(r);toast(`${r.no} を登録しました${r.recurring&&r.recurring.length?'（定期にも追加）':''} → 流通の「週間」に日程未定として出ます`)}
     resetForm();
     switchTab('list');
-  }catch(e){}finally{$('fSave').disabled=false}
+  }catch(e){busy(false);if($('errBar').hidden)errBar('登録できませんでした：'+((e&&e.message)||e)+'　入力内容は残っています。この画面のまま、成冨に知らせてください')}finally{$('fSave').disabled=false}
 };
 
 // 保存結果を手元のデータに差し込む（読み直し不要にして登録を速くする）
@@ -1575,7 +1575,7 @@ function mergeOne(r){if(!RAW||!r||!r.no)return;
   RAW.lines=RAW.lines.filter(l=>String(l.NO)!==String(r.no)).concat(r.lines||[]);
   if(r.event)RAW.events.push(r.event)}
 $('fKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;F.kind=b.dataset.k;$('fKind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));recShow()};
-async function saveRec(dates,cust,newCustomer,sales,alt,lrows){
+async function saveRec(dates,cust,newCustomer,sales,alt,lrows,destId){
   busy(true);toast(`${dates.length}件を作成中…`);
   const base={'顧客コード':cust,'カテゴリ':F.cat,'配送方法':$('fMethod').value,'運送会社':$('fCarrier').value,'営業担当':sales,'申し送り':$('fNote').value,'送り先別':alt,'納品先ID':destId,'状態':'受注','注文区分':'定期'};
   const tag=`定期（${dowStr(dowGet('fRecDow'))}　〜${md(new Date($('fRecTo').value+'T00:00:00'))}）から作成`;
