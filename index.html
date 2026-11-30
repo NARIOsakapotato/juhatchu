@@ -450,7 +450,7 @@ tr.sum td{background:var(--bg);font-weight:700;border-top:2px solid var(--line2)
 .iv-ord{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}.iv-oh{background:var(--paper2);padding:6px 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 table.iv-in{width:100%;border-collapse:collapse;min-width:680px}table.iv-in th{font-size:11px;color:var(--mute);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}table.iv-in td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}table.iv-in tr:last-child td{border-bottom:0}table.iv-in .r{text-align:right}
 table.iv-in select{width:auto;padding:4px 6px;font-size:13px}
-.iv-pin{width:100px!important;text-align:right;padding:5px 8px!important}.iv-pin.miss{border-color:#c98a2a;background:#fbf1df}.iv-pin.pre{background:#f3f7ef}
+.iv-qin{width:54px!important;text-align:right;padding:5px 6px!important}.iv-pin{width:100px!important;text-align:right;padding:5px 8px!important}.iv-pin.miss{border-color:#c98a2a;background:#fbf1df}.iv-pin.pre{background:#f3f7ef}
 .iv-tx{font-size:10.5px;font-weight:800;border-radius:4px;padding:0 5px}.iv-tx.t8{color:var(--ok);border:1px solid var(--ok)}.iv-tx.t10{color:#2f5f99;border:1px solid #2f5f99}
 .iv-fee td{background:#eef4fb}.iv-hand{font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);background:var(--paper)}.iv-hand.k{border-color:var(--ok);color:var(--ok-ink);background:var(--ok-soft)}.iv-hand.x{border-color:var(--bad);color:var(--bad);background:#f6e2dc}
 .iv-fix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#f6e2dc;border-bottom:1px solid var(--line);font-size:13px;color:var(--bad)}.iv-fix select{width:auto;padding:4px 8px;font-size:13px}.iv-disc td{background:#fbf6ea}.iv-memo td{background:var(--paper2)}
@@ -938,7 +938,7 @@ function build(d){RAW=d;trBuild(d);d.recurring=d.recurring||[];d.formInbox=d.for
   HOLIDAYS={};d.holidays.forEach(r=>{if(r['日付'])HOLIDAYS[String(r['日付']).slice(0,10)]=r['名前']||'祝日'});
   OPT={};d.options.forEach(r=>{if(r['項目']!==undefined&&r['値']!==''&&r['値']!==undefined)(OPT[r['項目']]=OPT[r['項目']]||[]).push(String(r['値']))});
   CARRIERS=OPT['運送会社']||['福山通運','間口運輸','佐川急便','自社配送（2tトラック）','自社配送（軽トラック）','引取り','ヤマト運輸','西濃運輸','日本郵便','チャーター'];REASONS=OPT['遅れ理由']||['天候','人手不足','その他'];CANCEL_REASONS=OPT['キャンセル理由']||['先方都合'];DELIVER_HOW=OPT['納品確認']||['追跡で着確認'];STAFF_NAMES=OPT['担当者']||[];
-  ITEMS=d.items.filter(r=>r['有効']!==false&&r['品目名']).sort((a,b)=>(Number(a['表示順'])||99)-(Number(b['表示順'])||99)).map(r=>({cat:r['カテゴリ']||'青果',name:String(r['品目名']),sizes:splitPipe(r['規格候補']),bagSizes:splitPipe(r['袋詰本数候補']),
+  ITEMS=d.items.filter(r=>r['有効']!==false&&r['品目名']).sort((a,b)=>(Number(a['表示順'])||99)-(Number(b['表示順'])||99)).map(r=>({cat:r['カテゴリ']||'青果',name:String(r['品目名']),sizes:splitPipe(r['規格候補']),bagSizes:splitPipe(r['袋詰本数候補']),std:splitPipe(r['標準単価']).map(x=>{const p=x.split(':').map(v=>han(v).trim());return {size:p[0]||'',u:p[1]||'',p:p[2]===undefined?'':p[2]}}).filter(z=>z.u&&z.p!==''&&isFinite(Number(z.p))&&Number(z.p)>=0),
     packs:splitPipe(r['荷姿候補']).map(x=>{const p=x.split(':').map(v=>v.trim());const per=p[2]!==undefined&&p[2]!==''?Number(p[2]):'';return {n:p[0],u:p[1]||'kg',per,bag:/袋詰/.test(p[0]),adj:/袋詰|野菜コンテナ/.test(p[0])}})}));
   ITEMS.forEach(it=>{if(!it.sizes.length)it.sizes=['—'];if(!it.packs.length)it.packs=[{n:'バラ',u:'kg',per:''}]});
   CUST=d.customers.filter(r=>r['コード']).map(r=>({code:String(r['コード']),name:String(r['顧客名']||''),kind:r['区分']||'',cats:splitPipe(r['カテゴリ']),zip:r['郵便番号']||'',addr1:r['住所1']||'',addr2:r['住所2']||'',addr:[r['住所1'],r['住所2']].filter(Boolean).join(' '),attn:r['宛名']||'',tel:r['電話']||'',billName:r['請求宛名']||'',billAttn:r['請求担当']||'',billZip:r['請求郵便番号']||'',billAddr:r['請求住所']||'',mail:r['メール']||'',mailCc:r['メールCC']||'',mailName:r['メール宛名']||'',billMemo:r['請求メモ']||'',honor:r['敬称']==='様'?'様':'御中',nhSend:r['納品書送付']==='送る',nhPrice:r['納品書金額']==='入れる',nhFrom:String(r['納品書送付開始']||'').slice(0,10),bank:String(r['振込先']||''),billHow:r['請求方法']==='月末まとめ'?'月末まとめ':'都度',taxMode:r['税の既定']==='内税'?'内税':'外税',fax:r['FAX']||'',method:r['配送方法']||'宅配便',carrier:r['標準運送会社']||'',lead:Number(r['配送日数'])||1,hours:r['受入時間']||'',closed:r['受入不可日']||'',pack:r['標準荷姿']||'',active:r['有効']!==false,reg:r['登録区分']||'継続',since:String(r['取引開始']||'').slice(0,7),note:r['備考']||'',src:r['登録元']||'',conf:pdt(r['確認日時']),mgLead:r['ペースト配送日数']===''||r['ペースト配送日数']===undefined||r['ペースト配送日数']===null?'':Number(r['ペースト配送日数'])}));
@@ -2262,9 +2262,13 @@ const IV={ym:'',sel:null,data:null,P:{},FEE:{},FEEPRE:{},DISC:{},MEMO:{},FIN:{},
 const ivAllowed=()=>{const r=(RAW&&RAW.settings||[]).find(x=>String(x['キー'])==='請求タブ_使える人');return String(r?r['値']:'成冨|渡邊').split('|').map(s=>s.trim()).includes(ME)};
 const ivName=l=>[l.item,l.size].filter(Boolean).join(' ')+(l.pack?'　'+l.pack:'');
 const ivBagKg=l=>/350/.test(l.size)?0.35:0.55;
-const ivQty=(l,u)=>u==='箱'?Number(l.boxes)||0:u==='袋'?(l.unit==='袋'?l.qty:0):u==='kg'?(l.unit==='kg'?l.qty:l.unit==='袋'?Math.round(l.qty*ivBagKg(l)*10)/10:0):u==='pc'?(l.unit==='pc'?l.qty:0):0;
-const ivUnits=l=>['箱','袋','kg','pc'].filter(u=>ivQty(l,u)>0);
-const ivDefUnit=l=>l.unit==='袋'?'袋':l.unit==='pc'?'pc':(Number(l.boxes)?'箱':'kg');
+const ivQty=(l,u)=>u==='箱'?Number(l.boxes)||0:u==='袋'?(l.unit==='袋'?l.qty:(Number(l.bags)||0)):u==='kg'?(l.unit==='kg'?l.qty:l.unit==='袋'?Math.round(l.qty*ivBagKg(l)*10)/10:0):u==='pc'?(l.unit==='pc'?l.qty:0):(u&&u===l.unit?Number(l.qty)||0:0);
+const ivUnits=l=>(l.units||[...new Set(['箱','袋','kg','pc',l.unit])]).filter(u=>u&&ivQty(l,u)>0);
+/* 標準単価：品目マスタの「規格:単位:単価」。その行で使える単位のものだけ */
+/* 標準単価は税抜。内税（単価は税込）の計算のときは、税込に直した値を入れる（80円・8% → 86.4円） */
+const stdIn=(p,r,mode)=>mode==='内税'?String(Math.round(Number(p)*(100+(Number(r)===10?10:8)))/100):String(p);
+const stdPrice=(item,size,units)=>{const it=ITEMS.find(i=>i.name===item);return (it&&(it.std||[]).find(z=>z.size===String(size||'')&&units.includes(z.u)))||null};
+const ivDefUnit=l=>l.unit==='袋'?'袋':l.unit==='pc'?'pc':(Number(l.boxes)?'箱':(l.unit&&l.unit!=='箱'?l.unit:'kg'));
 const ivDefRate=l=>['焼酎','苗'].includes(l.item)?10:8;
 const ivK=(no,g)=>no+'|'+g;
 const ivYen=n=>(n<0?'−¥':'¥')+fmt(Math.abs(Math.round(n)));
@@ -2458,7 +2462,7 @@ function buildMg(d){MG_VER++;d.mgOrders=d.mgOrders||[];d.mgLines=d.mgLines||[];d
 function mgPatchRaw(no,fields,lines,event){const ts=dts(new Date());RAW.mgOrders=RAW.mgOrders||[];RAW.mgLines=RAW.mgLines||[];RAW.mgEvents=RAW.mgEvents||[];
   let o=RAW.mgOrders.find(x=>String(x.NO)===String(no));if(!o){o={NO:no};RAW.mgOrders.push(o)}Object.assign(o,fields,{'更新日時':ts});
   if(lines){RAW.mgLines=RAW.mgLines.filter(x=>String(x.NO)!==String(no)).concat(lines)}if(event)RAW.mgEvents.push(event);buildMg(RAW)}
-const mgItTxt=o=>o.lines.map(l=>`<span class="mgit"><i class="${mgProd(l.item).c||'p'}">${esc(l.item)}</i>${esc(l.spec)}　${l.box?l.box+'箱':''}${l.box&&l.bara?'＋':''}${l.bara?'ばら'+l.bara+'pc':''}　<span class="dim">(${l.pc}pc・${fmt(l.kg)}kg)</span></span>`).join('<br>');
+const mgItTxt=o=>o.lines.map(l=>`<span class="mgit"><i class="${mgProd(l.item).c||'p'}">${esc(l.item)}</i>${esc(l.spec)}　${l.box?l.box+'箱':''}${l.box&&l.bara?'＋':''}${l.bara?'ばら'+l.bara+'袋':''}　<span class="dim">(${l.pc}袋・${fmt(l.kg)}kg)</span></span>`).join('<br>');
 const mgBand=t=>`<div class="mgband"><span class="fz">冷凍</span>ペースト・ダイスカット　${t||''}</div>`;
 const mgTag=o=>`<span class="mgst ${mgStCls(o.status)}">${esc(mgStLabel(o.status))}</span>`;
 
@@ -2475,7 +2479,7 @@ const mgFlagTag=o=>!MGONLY()&&o.flag?`<span class="mgnew">マグチで${esc(o.fl
 /* --- 一覧 --- */
 function mgList(){const live=MGO.filter(mgActive).sort((a,b)=>a.deliver-b.deliver||a.no.localeCompare(b.no));
   $('v-mg').innerHTML=mgBand(MGONLY()?'一覧（オオサカポテトから依頼が来ている注文）':'一覧（進行中のみ。納品済・キャンセルは「履歴・集計」へ）')+(live.length?`<div class="tw card" style="padding:0"><table class="mgtab"><tr><th>No.</th><th>③納品日</th><th>顧客</th><th>中身</th><th class="r">合計</th><th>発送予定・運送会社</th><th>状態</th></tr>`+
-    live.map(o=>`<tr data-mgo="${o.no}"><td>${o.no}</td><td>${mdw(o.deliver)}</td><td><b>${esc(o.custName)}</b>${mgFlagTag(o)}${o.src==='マグチ'?'<br><span class="dim">マグチで受付</span>':''}</td><td>${mgItTxt(o)}</td><td class="r"><b>${fmt(mgKg(o))}kg</b><br><span class="dim">${mgPc(o)}pc</span></td><td>${o.plan?`<span class="mgplan">発送予定 ${mdw(o.plan)}</span><br>`:''}${o.carrier?esc(o.carrier):'<span class="dim">運送会社 未定</span>'}</td><td>${mgTag(o)}</td></tr>`).join('')+`</table></div>`
+    live.map(o=>`<tr data-mgo="${o.no}"><td>${o.no}</td><td>${mdw(o.deliver)}</td><td><b>${esc(o.custName)}</b>${mgFlagTag(o)}${o.src==='マグチ'?'<br><span class="dim">マグチで受付</span>':''}</td><td>${mgItTxt(o)}</td><td class="r"><b>${fmt(mgKg(o))}kg</b><br><span class="dim">${mgPc(o)}袋</span></td><td>${o.plan?`<span class="mgplan">発送予定 ${mdw(o.plan)}</span><br>`:''}${o.carrier?esc(o.carrier):'<span class="dim">運送会社 未定</span>'}</td><td>${mgTag(o)}</td></tr>`).join('')+`</table></div>`
     :`<div class="card"><p class="dim">進行中のペースト・ダイスカットの注文はありません。「登録」から入れてください。</p></div>`)+
     (MGONLY()?`<p class="note">行を押すと詳細が開きます。発送したら「発送した」から運送会社と伝票No.を入れてください。注文の登録・直し・キャンセルはオオサカポテトの営業が行います。変更があればご連絡ください。</p>`:'')+`<p class="note mgin">行を押すと詳細が開き、状態を進められます。状態は営業が前山さんとのやりとりを受けて進めます：受注（依頼前）→ マグチへ依頼済 → 発送済 → 納品済。流通・出荷作業（シフト・袋詰・洗浄）には出ません。</p>`}
 
@@ -2485,9 +2489,9 @@ function mgWeek(){if(!MG_WK)MG_WK=monday(TODAY);const days=[...Array(7)].map((_,
   const wk=MGO.filter(o=>o.status!=='キャンセル'&&inW(o.deliver));
   const sum=(it,f)=>wk.reduce((s,o)=>s+o.lines.filter(l=>l.item===it).reduce((a,l)=>a+l[f],0),0);
   $('v-mg').innerHTML=mgBand('週間（③納品日で並べています）')+`<div class="row mb"><button class="btn sm" id="mgWp">‹</button><b>${md(MG_WK)}〜${md(days[6])}</b><button class="btn sm" id="mgWn">›</button><button class="btn sm" id="mgWt">今週</button></div>
-  <div class="mgkpi">${Object.keys(MGP).concat(Object.keys(MG_OLD)).filter(k=>MGP[k]||sum(k,'pc')).map(k=>`<div><small>${k}</small><b>${fmt(sum(k,'kg'))}</b><span>kg（${sum(k,'pc')}pc）</span></div>`).join('')}<div><small>注文</small><b>${wk.length}</b><span>件</span></div><div><small>依頼前</small><b>${wk.filter(o=>o.status==='受注').length}</b><span>件</span></div></div>
+  <div class="mgkpi">${Object.keys(MGP).concat(Object.keys(MG_OLD)).filter(k=>MGP[k]||sum(k,'pc')).map(k=>`<div><small>${k}</small><b>${fmt(sum(k,'kg'))}</b><span>kg（${sum(k,'pc')}袋）</span></div>`).join('')}<div><small>注文</small><b>${wk.length}</b><span>件</span></div><div><small>依頼前</small><b>${wk.filter(o=>o.status==='受注').length}</b><span>件</span></div></div>
   <div class="mgwk">`+days.map(d=>{const os=wk.filter(o=>ymd(o.deliver)===ymd(d)).sort((a,b)=>a.no.localeCompare(b.no));const kg=os.reduce((s,o)=>s+mgKg(o),0);
-    return `<div class="mgday ${ymd(d)===ymd(TODAY)?'today':''}"><h5><span>${mdw(d)}</span><span class="tot">${kg?fmt(kg)+'kg':''}</span></h5>`+os.map(o=>`<div class="mgcard" data-mgo="${o.no}"><b>${esc(o.custName)}</b>${mgFlagTag(o)}<br>${o.plan?`<span class="mgplan">発送 ${md(o.plan)}</span><br>`:''}${o.lines.map(l=>`${esc(l.item)} ${l.box?l.box+'箱':''}${l.bara?'＋'+l.bara+'pc':''}`).join('<br>')}<br>${mgTag(o)}</div>`).join('')+`</div>`}).join('')+`</div>`;
+    return `<div class="mgday ${ymd(d)===ymd(TODAY)?'today':''}"><h5><span>${mdw(d)}</span><span class="tot">${kg?fmt(kg)+'kg':''}</span></h5>`+os.map(o=>`<div class="mgcard" data-mgo="${o.no}"><b>${esc(o.custName)}</b>${mgFlagTag(o)}<br>${o.plan?`<span class="mgplan">発送 ${md(o.plan)}</span><br>`:''}${o.lines.map(l=>`${esc(l.item)} ${l.box?l.box+'箱':''}${l.bara?'＋'+l.bara+'袋':''}`).join('<br>')}<br>${mgTag(o)}</div>`).join('')+`</div>`}).join('')+`</div>`;
   $('mgWp').onclick=()=>{MG_WK=addD(MG_WK,-7);mgWeek()};$('mgWn').onclick=()=>{MG_WK=addD(MG_WK,7);mgWeek()};$('mgWt').onclick=()=>{MG_WK=monday(TODAY);mgWeek()}}
 
 /* --- 登録 --- */
@@ -2505,10 +2509,10 @@ let MGF=mgNewF();
 const mgPasteCusts=()=>{const since=addD(TODAY,-60);const n={};MGO.forEach(o=>{if(o.date>=since||o.deliver>=since)n[o.cust]=(n[o.cust]||0)+1});return CUST.filter(c=>n[c.code]).sort((a,b)=>n[b.code]-n[a.code])};
 function mgForm(){const F=MGF;if(!F.sales)F.sales=ME;const v=$('v-mg');const c=custOf(F.cust);
   const card=k=>{const x=F.it[k],p=MGP[k],on=x.box||x.bara,pc=x.box*MG_PER+x.bara;
-    return `<div class="mgpc ${on?'on':''}"><h4>${k}</h4><div class="dim">${p.spec} × ${MG_PER}pc ＝ 1箱（${p.kg*MG_PER}kg）／ばら 1〜3pc も可</div>
+    return `<div class="mgpc ${on?'on':''}"><h4>${k}</h4><div class="dim">${p.spec} × ${MG_PER}袋 ＝ 1箱（${p.kg*MG_PER}kg）／ばら 1〜3袋 も可</div>
     <div class="mgq"><label>箱</label><span class="mgstp"><button data-k="${k}" data-d="-1">−</button><input data-kb="${k}" inputmode="numeric" value="${x.box}"><button data-k="${k}" data-d="1">＋</button></span>
-    <label>ばら</label><span class="mgbara">${[0,1,2,3].map(n=>`<button data-k="${k}" data-bara="${n}" class="${x.bara===n?'on':''}">${n?n+'pc':'なし'}</button>`).join('')}</span></div>
-    ${on?`<div class="mgcalc">${x.box?x.box+'箱（'+x.box*MG_PER+'pc）':''}${x.box&&x.bara?'＋':''}${x.bara?'ばら'+x.bara+'pc':''} ＝ <b>${pc}pc・${pc*p.kg}kg</b></div>`:''}</div>`};
+    <label>ばら</label><span class="mgbara">${[0,1,2,3].map(n=>`<button data-k="${k}" data-bara="${n}" class="${x.bara===n?'on':''}">${n?n+'袋':'なし'}</button>`).join('')}</span></div>
+    ${on?`<div class="mgcalc">${x.box?x.box+'箱（'+x.box*MG_PER+'袋）':''}${x.box&&x.bara?'＋':''}${x.bara?'ばら'+x.bara+'袋':''} ＝ <b>${pc}袋・${pc*p.kg}kg</b></div>`:''}</div>`};
   const tmp={lines:Object.keys(MGP).map(k=>({item:k,box:F.it[k].box,bara:F.it[k].bara})).filter(l=>l.box||l.bara)};
   const fee=tmp.lines.length?mgFee(tmp):undefined,fb=tmp.lines.length?mgFeeBoxes(tmp):0;
   const c0=F.no?(custOf(F.editCust)||{name:F.editCust}):null;
@@ -2546,7 +2550,7 @@ function mgForm(){const F=MGF;if(!F.sales)F.sales=ME;const v=$('v-mg');const c=c
     ${F.plan&&F.dl&&F.plan>F.dl?'<p class="dim" style="color:var(--bad)">発送予定日が納品日より後になっています</p>':''}</section>
   <section class="card"><h3>6 申し送り・登録</h3><textarea id="mgNote" rows="2" placeholder="例：解凍しないで納品、ロット指定">${esc(F.note)}</textarea>
     <label class="lbl">${MGONLY()?'受付':'営業担当'}</label><input id="mgSales" value="${esc(F.sales)}" ${MGONLY()?'readonly':''}>
-    <div class="sumbox">${c?esc(c.name):F.nc&&F.nc.name?esc(F.nc.name)+'（新規）':'（顧客未選択）'}　${tmp.lines.map(l=>l.item+' '+(l.box*MG_PER+l.bara)+'pc').join('・')||'（品目未選択）'}　${F.plan?'②発送 '+mdw(pdt(F.plan))+'　':''}${F.dl?'③'+mdw(pdt(F.dl)):''}</div>
+    <div class="sumbox">${c?esc(c.name):F.nc&&F.nc.name?esc(F.nc.name)+'（新規）':'（顧客未選択）'}　${tmp.lines.map(l=>l.item+' '+(l.box*MG_PER+l.bara)+'袋').join('・')||'（品目未選択）'}　${F.plan?'②発送 '+mdw(pdt(F.plan))+'　':''}${F.dl?'③'+mdw(pdt(F.dl)):''}</div>
     <p class="dim" id="mgErr" style="color:var(--bad)"></p>
     <button class="btn pri blk" id="mgSave">${F.no?'直した内容で保存':MGONLY()?'登録する（マグチへ依頼済で入ります）':'マグチフードプロセスへ依頼する（登録）'}</button>${F.no?`<button class="btn blk" id="mgEdX" style="margin-top:8px">直すのをやめる</button>`:''}
     <p class="note mgin">単価はここでは入れません（「請求」で注文ごとに入力）。登録した時点の状態は「受注（依頼前）」です。前山さんに依頼したら、詳細で「マグチへ依頼した」を押してください。</p></section></div>`;
@@ -2629,7 +2633,7 @@ function mgDraw(no){const o=MGO.find(x=>x.no===no);const ov=$('mgDt');if(!o||!ov
   const cr=[...new Set((CANCEL_REASONS||[]).concat(['マグチ側で対応できない']))];
   ov.innerHTML=`<div class="mgds"><div class="mgdh"><b>${o.no}　${esc(o.custName)}</b>${mgTag(o)}<button class="btn sm" id="mgX" style="margin-left:auto">閉じる</button></div>
   <div class="mgsteps">${step(0,'受注')}${step(1,'マグチへ依頼')}${step(2,'発送')}${step(3,'納品')}</div>
-  <div class="mggrid"><div><small>③納品日</small>${mdw(o.deliver)}</div><div><small>合計</small>${fmt(mgKg(o))}kg・${mgPc(o)}pc</div><div><small>製造・発送</small>マグチフードプロセス（前山さん）</div><div><small>送り先</small>${destHtml(o)}</div></div>
+  <div class="mggrid"><div><small>③納品日</small>${mdw(o.deliver)}</div><div><small>合計</small>${fmt(mgKg(o))}kg・${mgPc(o)}袋</div><div><small>製造・発送</small>マグチフードプロセス（前山さん）</div><div><small>送り先</small>${destHtml(o)}</div></div>
   ${o.seenNow?`<div class="mgflag">前山さん（マグチ）が<b>${esc(o.seenNow)}</b>しました。下の記録で中身を確かめてください（開いたので「確認済み」にしました）</div>`:''}
   <div class="sumbox">${mgItTxt(o)}${o.note?`<div class="dim" style="margin-top:4px">申し送り：${esc(o.note)}</div>`:''}<div class="dim">営業：${o.sales?esc(o.sales):o.src==='マグチ'?'—（マグチで受付）':'—'}</div></div>
   <section class="mgact">${act}<p class="dim" id="mgErr2" style="color:var(--bad);margin-top:6px"></p></section>
@@ -2661,7 +2665,7 @@ function mgHist(tg){if(tg)MG_HTG=tg;if(!MG_HM)MG_HM=new Date(TODAY.getFullYear()
   const ok=os.filter(o=>o.status==='納品済');const sum=(it,f)=>ok.reduce((s,o)=>s+o.lines.filter(l=>l.item===it).reduce((a,l)=>a+l[f],0),0);
   if(MG_HQ){const n=custNorm(MG_HQ);os=os.filter(o=>custNorm(o.custName).includes(n)||o.no.includes(MG_HQ.toUpperCase()))}
   $(MG_HTG).innerHTML=(MGONLY()?mgBand('履歴（発送済・納品済・キャンセル）'):'')+`<div class="row mb"><button class="btn sm" id="mgHp">‹ 前月</button><b>${MG_HM.getFullYear()}年${MG_HM.getMonth()+1}月</b><button class="btn sm" id="mgHn">翌月 ›</button><button class="btn sm" id="mgHt">今月</button><input type="search" id="mgHq" placeholder="顧客名・No." value="${esc(MG_HQ)}" style="width:200px"></div>
-  <div class="mgkpi">${Object.keys(MGP).concat(Object.keys(MG_OLD)).filter(k=>MGP[k]||sum(k,'pc')).map(k=>`<div><small>${k}（納品済）</small><b>${fmt(sum(k,'kg'))}</b><span>kg（${sum(k,'pc')}pc）</span></div>`).join('')}<div><small>納品済</small><b>${ok.length}</b><span>件</span></div><div><small>キャンセル</small><b>${os.filter(o=>o.status==='キャンセル').length}</b><span>件</span></div></div>
+  <div class="mgkpi">${Object.keys(MGP).concat(Object.keys(MG_OLD)).filter(k=>MGP[k]||sum(k,'pc')).map(k=>`<div><small>${k}（納品済）</small><b>${fmt(sum(k,'kg'))}</b><span>kg（${sum(k,'pc')}袋）</span></div>`).join('')}<div><small>納品済</small><b>${ok.length}</b><span>件</span></div><div><small>キャンセル</small><b>${os.filter(o=>o.status==='キャンセル').length}</b><span>件</span></div></div>
   ${os.length?`<div class="tw card" style="padding:0"><table class="mgtab"><tr><th>No.</th><th>③納品日</th><th>顧客</th><th>中身</th><th>運送会社・伝票</th><th>状態</th></tr>${os.map(o=>`<tr data-mgo="${o.no}"><td>${o.no}</td><td>${mdw(o.deliver)}</td><td><b>${esc(o.custName)}</b></td><td>${mgItTxt(o)}</td><td>${esc(o.carrier)}${o.waybill?'<br><span class="dim">'+esc(o.waybill)+'</span>':''}</td><td>${mgTag(o)}${o.why?'<br><span class="dim">'+esc(o.why)+'</span>':''}</td></tr>`).join('')}</table></div>`:'<div class="card"><p class="dim">この月の納品済・キャンセルはありません</p></div>'}
   <p class="note">集計は③納品日の月で、納品済のものだけ。さつまいもの集計には入りません。</p>`;
   $('mgHp').onclick=()=>{MG_HM=new Date(MG_HM.getFullYear(),MG_HM.getMonth()-1,1);mgHist()};$('mgHn').onclick=()=>{MG_HM=new Date(MG_HM.getFullYear(),MG_HM.getMonth()+1,1);mgHist()};$('mgHt').onclick=()=>{MG_HM=null;mgHist()};
@@ -2677,7 +2681,7 @@ let MG_VER=0,MG_IVC={k:'',v:[]};
 function mgInvOrders(){const k=IV.ym+'|'+MG_VER;if(MG_IVC.k===k)return MG_IVC.v;MG_IVC={k,v:mgInvOrders0()};return MG_IVC.v}
 function mgInvOrders0(){return MGO.filter(o=>o.status!=='キャンセル'&&o.shipAt&&ymd(o.deliver).slice(0,7)===IV.ym).map(mgInvMap)}
 function mgInvMap(o){{
-  const lines=[];o.lines.forEach(l=>{if(l.box)lines.push({gyo:l.gyo,item:l.item,size:l.spec+'×'+MG_PER+'pc',pack:'',qty:l.box,unit:'箱',boxes:l.box});if(l.bara)lines.push({gyo:l.gyo+'b',item:l.item,size:l.spec+' ばら',pack:'',qty:l.bara,unit:'pc',boxes:0})});
+  const lines=[];o.lines.forEach(l=>{if(l.box)lines.push({gyo:l.gyo,item:l.item,size:l.spec+'×'+MG_PER+'pc',pack:'',qty:l.box,unit:'箱',boxes:l.box,bags:l.box*MG_PER});if(l.bara)lines.push({gyo:l.gyo+'b',item:l.item,size:l.spec+' ばら',pack:'',qty:l.bara,unit:'pc',boxes:0,bags:l.bara})});
   return {no:o.no,mg:o,sec:'paste',cust:o.cust,deliver:o.deliver,status:mgStLabel(o.status),carrier:o.carrier,method:methodOf(o.carrier),boxes:mgFeeBoxes(o),lines,act:{shipAt:o.shipAt,carrier:o.carrier,waybill:o.waybill,pieces:o.pieces}}}}
 const IV_SEC={imo:'青果（さつまいも）',paste:'ペースト・ダイスカット（冷凍）'};
 
@@ -2770,7 +2774,7 @@ function inv2Html(v){
   const body=(v.rows||[]).map(function(r){
     if(r.kind==='文言')return '<tr><td style="'+td+'"></td><td colspan="5" style="'+td+'color:#444;font-size:9pt">'+e(r.text)+'</td></tr>';
     const nm=e(r.name)+(Number(r.rate)===8?'　※':'')+(r.nh?'<br><span style="font-size:8pt;color:#555">納品書番号 '+e(r.nh)+'</span>':'');
-    const blank=r.kind==='値引き';
+    const blank=r.kind==='値引き'&&(r.price===undefined||r.price===null||r.price===''||!r.qty);
     return '<tr><td style="'+td+'white-space:nowrap">'+dt(r.d)+'</td><td style="'+td+'">'+nm+'</td><td style="'+td+R+'">'+(blank?'':f(r.price))+'</td><td style="'+td+R+'">'+(blank?'':f(r.qty))+'</td><td style="'+td+'">'+(blank?'':e(r.unit))+'</td><td style="'+td+R+'">'+f(r.amt)+'</td></tr>'}).join('');
   const tx='border-bottom:1px solid #d0d0d0;padding:4px 6px;font-size:8pt;';
   const rate=function(l,n,t,g){return '<tr><td style="'+tx+'border-right:1px solid #d0d0d0">'+l+'</td><td style="'+tx+R+'">'+f(n)+'</td><td style="'+tx+R+'">'+f(t)+'</td><td style="'+tx+R+'">'+f(g)+'</td></tr>'};
@@ -2813,7 +2817,7 @@ const IT_ME={name:'株式会社オオサカポテト',reg:'T8122001038883',zip:'
 const IT={mode:'each',view:'todo',sel:{},doc:null,invs:null,loading:false,q:''};
 const itK=(no,g)=>no+'|'+g;
 const itLive=v=>v.status!=='取消';
-function itMgOrders(){return (typeof MGO==='undefined'?[]:MGO).filter(o=>o.status!=='キャンセル'&&o.shipAt).map(mgInvMap)}
+function itMgOrders(){return (typeof MGO==='undefined'?[]:MGO).filter(o=>o.status!=='キャンセル'&&o.shipAt).map(mgInvMap).map(o=>{o.lines.forEach(l=>{if(l.unit==='pc'){l.unit='袋';l.units=['袋']}l.size=String(l.size).replace(/×(\d+)pc$/,'×$1袋')});return o})}
 /** 対象の注文：出荷済み（発送手配済・納品済）・キャンセルでない・納品日が切り替え日（11/1）以降 */
 function itOrders(){return ORDERS.filter(o=>o.status!=='キャンセル'&&o.act.shipAt).concat(itMgOrders()).filter(o=>o.deliver&&ymd(o.deliver)>=IT_FROM)}
 const itOrder=no=>itOrders().find(o=>o.no===no);
@@ -2829,24 +2833,29 @@ function itNames(l){const reg=(RAW.invNames||[]).filter(r=>String(r['品目'])==
 /** この顧客に前回使った品名・単位・単価（発行済みの請求書から） */
 function itLast(cust,key){let hit=null;(IT.invs||[]).filter(v=>v.status==='発行済'&&v.cust===cust).sort((a,b)=>String(a.issuedAt||'').localeCompare(String(b.issuedAt||''))).forEach(v=>(v.rows||[]).forEach(r=>{if(r.kind==='明細'&&r.key===key)hit=r}));return hit}
 function itNewDoc(cust,nos){const c=custOf(cust);const os=nos.map(itOrder).filter(Boolean);const date=ymd(TODAY);
-  return {id:'',num:'',status:'下書き',cust,nos:nos.slice(),date,due:itEom(date,1),subject:itSubject(os),mode:c&&c.taxMode==='内税'?'内税':'外税',bank:bankDef(c),note:IT_NOTE0,P:{},FEE:{},DISC:{},MEMO:{},touch:{}}}
-function itSt(doc,o,l){const k=itK(o.no,l.gyo);if(!doc.P[k]){const key=ivName(l);const last=itLast(doc.cust,key);const us=ivUnits(l);
-    doc.P[k]=last&&(us.includes(last.unit)||!us.length)?{name:last.name,u:last.unit,p:String(last.price),r:Number(last.rate)===10?10:8,pre:true}:{name:itNames(l)[0],u:ivDefUnit(l),p:'',r:ivDefRate(l)}}return doc.P[k]}
+  return {id:'',num:'',status:'下書き',cust,nos:nos.slice(),date,due:itEom(date,1),subject:itSubject(os),mode:c&&c.taxMode==='内税'?'内税':'外税',bank:bankDef(c),note:IT_NOTE0,P:{},FEE:{},FEEQ:{},DISC:{},MEMO:{},touch:{}}}
+function itSt(doc,o,l){const k=itK(o.no,l.gyo);if(!doc.P[k]){const key=ivName(l);let last=itLast(doc.cust,key)||(o.mg?itLast(doc.cust,key.replace(/×(\d+)袋$/,'×$1pc')):null);if(last&&o.mg)last=Object.assign({},last,{name:String(last.name||'').replace(/×(\d+)pc/,'×$1袋')});const us=ivUnits(l);
+    if(last&&o.mg&&last.unit==='pc')last=Object.assign({},last,{unit:'袋'});   // 前回「pc」で入れた単価は、同じ数え方の「袋」として使う
+    const sd=stdPrice(l.item,l.size,us);
+    doc.P[k]=sd?{name:(last&&last.name)||itNames(l)[0],u:sd.u,p:stdIn(sd.p,ivDefRate(l),doc.mode),r:ivDefRate(l),pre:true,std:true,sp:sd.p}:last&&(us.includes(last.unit)||!us.length)?{name:last.name,u:last.unit,p:String(last.price),r:Number(last.rate)===10?10:8,pre:true}:{name:itNames(l)[0],u:ivDefUnit(l),p:'',r:ivDefRate(l)}}if(o.mg){const z=doc.P[k];if(z.u==='pc')z.u='袋';if(/×\d+pc/.test(z.name)&&z.name.replace(/×(\d+)pc/,'×$1袋')===itNames(l)[0])z.name=itNames(l)[0]}return doc.P[k]}
 function itDocOrders(doc){return doc.nos.map(itOrder).filter(Boolean).sort((a,b)=>a.deliver-b.deliver||a.no.localeCompare(b.no))}
 /** 入力から、請求書の行を作る（見本・保存・発行で同じものを使う） */
+/* 送料・お値引きの点数（式）：1以上の整数。空・0・変な値は 1 */
+const ivQn=v=>{const n=Math.floor(Number(han(v)));return isFinite(n)&&n>=1?n:1};
 function itBuild(doc){const rows=[];let miss=0,feeMiss=0;const nh=no=>{const o=itOrder(no);if(!o||typeof nhNum!=='function'||typeof nhRows!=='function')return '';try{const n=nhNum(o.mg?'paste':'imo',no);return nhRows(n).length?n:''}catch(e){return ''}};
   itDocOrders(doc).forEach(o=>{const d=ymd(o.deliver);const n=nh(o.no);
     o.lines.forEach((l,i)=>{const st=itSt(doc,o,l);const q=ivQty(l,st.u);const p=st.p===''?null:Number(st.p);if(p===null)miss++;rows.push({kind:'明細',no:o.no,gyo:l.gyo,d,key:ivName(l),name:st.name||ivName(l),price:p,qty:q,unit:st.u,rate:st.r,amt:p===null?0:Math.floor(q*p),nh:i===0?n:''})});
-    if(carKind(ivCar(o))!=='引取り'){const fv=doc.FEE[o.no];if(fv===undefined)feeMiss++;else if(Number(fv))rows.push({kind:'送料',no:o.no,d,name:'送料',price:Number(fv),qty:1,unit:'式',rate:10,amt:Number(fv)})}
-    const dc=doc.DISC[o.no];if(dc&&dc.a)rows.push({kind:'値引き',no:o.no,d,name:'値引き',rate:dc.r,amt:-dc.a});
+    if(carKind(ivCar(o))!=='引取り'){const fv=doc.FEE[o.no];if(fv===undefined)feeMiss++;else if(Number(fv)){const fq=ivQn(doc.FEEQ[o.no]);rows.push({kind:'送料',no:o.no,d,name:'送料',price:Number(fv),qty:fq,unit:'式',rate:10,amt:Math.floor(Number(fv)*fq)})}}
+    const dc=doc.DISC[o.no];if(dc&&dc.a){const dq=ivQn(dc.q);rows.push({kind:'値引き',no:o.no,d,name:'お値引き',price:-Number(dc.a),qty:dq,unit:'式',rate:dc.r,amt:-Math.floor(Number(dc.a)*dq)})}
     if(doc.MEMO[o.no])rows.push({kind:'文言',no:o.no,d,text:doc.MEMO[o.no]})});
   return {rows,miss,feeMiss,todo:miss+feeMiss,calc:inv2Calc(rows,doc.mode)}}
 function itTo(c){return {honor:honorOf(c),name:c.billName||c.name,attn:c.billAttn||'',zip:c.billAddr?c.billZip:(c.billZip||c.zip),addr1:c.billAddr||c.addr1,addr2:c.billAddr?'':c.addr2}}
 function itView(doc,rows){const c=custOf(doc.cust)||{};return {num:doc.num,date:doc.date,due:doc.due,subject:doc.subject,mode:doc.mode,to:doc.to||itTo(c),me:IT_ME,rows,note:doc.note,bank:(bankOf(doc.bank)||{}).text||'',draft:doc.status!=='発行済'}}
-function itSerial(doc){const b=itBuild(doc);return {id:doc.id,cust:doc.cust,nos:doc.nos,date:doc.date,due:doc.due,subject:doc.subject.trim(),mode:doc.mode,bank:doc.bank,note:doc.note,rows:b.rows,fee:doc.FEE,to:itTo(custOf(doc.cust)||{})}}
+function itSerial(doc){const b=itBuild(doc);return {id:doc.id,cust:doc.cust,nos:doc.nos,date:doc.date,due:doc.due,subject:doc.subject.trim(),mode:doc.mode,bank:doc.bank,note:doc.note,rows:b.rows,fee:doc.FEE,feeq:doc.FEEQ,to:itTo(custOf(doc.cust)||{})}}
 /** 保存してある請求書を、入力の形に戻す（下書きの続き） */
-function itOpenSaved(v){const doc={id:v.id,num:v.num||'',status:v.status,cust:v.cust,nos:(v.nos||[]).slice(),date:String(v.date).slice(0,10),due:String(v.due).slice(0,10),subject:v.subject||'',mode:v.mode==='内税'?'内税':'外税',bank:bankOf(v.bank)?String(v.bank):bankDef(custOf(v.cust)),note:v.note||'',P:{},FEE:Object.assign({},v.fee||{}),DISC:{},MEMO:{},touch:{subject:1,due:1}};
-  (v.rows||[]).forEach(r=>{if(r.kind==='明細')doc.P[itK(r.no,r.gyo)]={name:r.name,u:r.unit,p:String(r.price),r:Number(r.rate)===10?10:8};else if(r.kind==='送料')doc.FEE[r.no]=Number(r.amt)||0;else if(r.kind==='値引き')doc.DISC[r.no]={a:-Number(r.amt)||0,r:Number(r.rate)===10?10:8};else if(r.kind==='文言')doc.MEMO[r.no]=r.text||''});return doc}
+function itOpenSaved(v){const doc={id:v.id,num:v.num||'',status:v.status,cust:v.cust,nos:(v.nos||[]).slice(),date:String(v.date).slice(0,10),due:String(v.due).slice(0,10),subject:v.subject||'',mode:v.mode==='内税'?'内税':'外税',bank:bankOf(v.bank)?String(v.bank):bankDef(custOf(v.cust)),note:v.note||'',P:{},FEE:Object.assign({},v.fee||{}),FEEQ:{},DISC:{},MEMO:{},touch:{subject:1,due:1}};
+  (v.rows||[]).forEach(r=>{if(r.kind==='明細')doc.P[itK(r.no,r.gyo)]={name:r.name,u:r.unit,p:String(r.price),r:Number(r.rate)===10?10:8};else if(r.kind==='送料'){const q=ivQn(r.qty);const ok=q>1&&isFinite(Number(r.price))&&Math.floor(Number(r.price)*q)===Number(r.amt);doc.FEE[r.no]=ok?Number(r.price):(Number(r.amt)||0);doc.FEEQ[r.no]=ok?q:1}
+    else if(r.kind==='値引き'){const q=ivQn(r.qty);const pr=Math.abs(Number(r.price));const ok=q>1&&isFinite(pr)&&Math.floor(pr*q)===-Number(r.amt);doc.DISC[r.no]={a:ok?pr:(-Number(r.amt)||0),q:ok?q:1,r:Number(r.rate)===10?10:8}}else if(r.kind==='文言')doc.MEMO[r.no]=r.text||''});return doc}
 async function itLoad(){IT.loading=true;busy(true);try{const r=await api('inv2List',{});IT.invs=r.invs||[];IT.bank=r.bank||'';if(r.from&&!window.__IT_FROM)IT_FROM=r.from;itMarks()}catch(e){IT.invs=IT.invs||[];errBar('請求書の一覧を読めませんでした：'+e.message)}finally{IT.loading=false;busy(false);if(TAB==='inv')renderInv()}}
 /** 見本の中の、その見出し（例：振込先）の所まで送って、少しのあいだ枠に色を付ける */
 function itPaperShow(word){let n=0;const go=()=>{const host=$('itP');const f=host&&host.firstChild;let d=null;try{d=f.contentDocument}catch(e){}
@@ -2956,11 +2965,11 @@ function itRenderEdit(){const doc=IT.doc;const c=custOf(doc.cust);const os=itDoc
      ${o.lines.map(l=>{const st=itSt(doc,o,l);const k=itK(o.no,l.gyo);const q=ivQty(l,st.u);const us=ivUnits(l);const lid='itdl_'+k.replace(/[^\w]/g,'_');
        return `<tr><td><input class="it-nm" data-nm="${esc(k)}" list="${lid}" value="${esc(st.name)}"><datalist id="${lid}">${itNames(l).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="dim">注文：${esc(ivName(l))}　${fmt(l.qty)} ${esc(l.unit)}${l.boxes?'・'+l.boxes+'箱':''}</div></td><td class="r"><b>${fmt(q)}</b></td>
        <td><select data-u="${esc(k)}">${(us.length?us:['箱','袋','kg']).map(u=>`<option ${u===st.u?'selected':''}>${u}</option>`).join('')}</select></td>
-       <td class="r">¥ <input class="iv-pin ${st.p===''?'miss':st.pre?'pre':''}" inputmode="numeric" data-p="${esc(k)}" value="${esc(st.p)}" placeholder="未入力">${st.pre&&st.p!==''?'<div class="dim">前回の単価</div>':''}</td><td class="r" data-a="${esc(k)}">${st.p===''?'—':ivYen(Math.floor(q*Number(st.p)))}</td>
+       <td class="r">¥ <input class="iv-pin ${st.p===''?'miss':st.pre?'pre':''}" inputmode="numeric" data-p="${esc(k)}" value="${esc(st.p)}" placeholder="未入力">${st.pre&&st.p!==''?`<div class="dim">${st.std?(doc.mode==='内税'?'標準単価（税抜'+st.sp+'円を税込に）':'標準単価（税抜）'):'前回の単価'}</div>`:''}</td><td class="r" data-a="${esc(k)}">${st.p===''?'—':ivYen(Math.floor(q*Number(st.p)))}</td>
        <td><select data-r="${esc(k)}"><option value="8" ${st.r!==10?'selected':''}>8%</option><option value="10" ${st.r===10?'selected':''}>10%</option></select></td></tr>`}).join('')}
      ${ck==='引取り'?`<tr style="opacity:.75"><td>送料</td><td colspan="4" class="r">引取りのため送料なし</td><td><span class="iv-tx t10">10%</span></td></tr>`
-      :`<tr ${fv===undefined?'style="outline:2px solid #e3c78e;outline-offset:-2px"':''}><td>送料<div class="dim">入れるか「送料なし」を選ぶ</div></td><td class="r" colspan="2"><label style="font-size:12px;white-space:nowrap"><input type="checkbox" data-fnone="${esc(o.no)}" ${fv===0?'checked':''} style="width:auto"> 送料なし</label></td><td class="r">¥ <input class="iv-pin ${fv===undefined?'miss':''}" inputmode="numeric" data-f="${esc(o.no)}" value="${fv?fv:''}" placeholder="${fv===0?'なし':'未入力'}" ${fv===0?'disabled':''}></td><td class="r" data-fa="${esc(o.no)}">${fv?ivYen(fv):'—'}</td><td><span class="iv-tx t10">10%</span></td></tr>`}
-     <tr><td>値引き<div class="dim">あるときだけ</div></td><td colspan="2"></td><td class="r">−¥ <input class="iv-pin" inputmode="numeric" data-d="${esc(o.no)}" value="${dc.a||''}" placeholder="0"></td><td class="r" data-da="${esc(o.no)}">${dc.a?ivYen(-dc.a):'—'}</td><td><select data-dr="${esc(o.no)}"><option value="8" ${dc.r!==10?'selected':''}>8%</option><option value="10" ${dc.r===10?'selected':''}>10%</option></select></td></tr>
+      :`<tr ${fv===undefined?'style="outline:2px solid #e3c78e;outline-offset:-2px"':''}><td>送料<div class="dim">入れるか「送料なし」を選ぶ　<label style="font-size:12px;white-space:nowrap"><input type="checkbox" data-fnone="${esc(o.no)}" ${fv===0?'checked':''} style="width:auto"> 送料なし</label></div></td><td class="r"><input class="iv-qin" inputmode="numeric" data-fq="${esc(o.no)}" value="${ivQn(doc.FEEQ[o.no])}" ${fv===0?'disabled':''}></td><td>式</td><td class="r">¥ <input class="iv-pin ${fv===undefined?'miss':''}" inputmode="numeric" data-f="${esc(o.no)}" value="${fv?fv:''}" placeholder="${fv===0?'なし':'未入力'}" ${fv===0?'disabled':''}></td><td class="r" data-fa="${esc(o.no)}">${fv?ivYen(Math.floor(fv*ivQn(doc.FEEQ[o.no]))):'—'}</td><td><span class="iv-tx t10">10%</span></td></tr>`}
+     <tr><td>お値引き<div class="dim">あるときだけ</div></td><td class="r"><input class="iv-qin" inputmode="numeric" data-dq="${esc(o.no)}" value="${ivQn(dc.q)}"></td><td>式</td><td class="r">−¥ <input class="iv-pin" inputmode="numeric" data-d="${esc(o.no)}" value="${dc.a||''}" placeholder="0"></td><td class="r" data-da="${esc(o.no)}">${dc.a?ivYen(-Math.floor(dc.a*ivQn(dc.q))):'—'}</td><td><select data-dr="${esc(o.no)}"><option value="8" ${dc.r!==10?'selected':''}>8%</option><option value="10" ${dc.r===10?'selected':''}>10%</option></select></td></tr>
      <tr><td>文言<div class="dim">空なら載せない</div></td><td colspan="5"><input data-m="${esc(o.no)}" value="${esc(doc.MEMO[o.no]||'')}" placeholder="例：店舗名、発注番号 など" style="width:100%"></td></tr></table></div></div>`}).join('')}
     <label class="lbl" style="margin-top:12px">備考（請求書の下に載ります）</label><textarea id="itNote" rows="2">${esc(doc.note)}</textarea>
     <div class="it-foot"><span id="itSum"></span><span class="row" style="gap:8px;margin-left:auto"><button class="btn" id="itSaveB">下書き保存</button><button class="btn pri" id="itIssue">発行する</button></span></div><p class="dim" id="itErr" style="color:var(--bad)"></p></div>
@@ -2974,9 +2983,11 @@ function itRenderEdit(){const doc=IT.doc;const c=custOf(doc.cust);const os=itDoc
   F.oninput=e=>{const t=e.target,d=t.dataset;
     if(t.id==='itSub'){doc.subject=t.value;doc.touch.subject=1}else if(t.id==='itNote')doc.note=t.value;
     else if(d.nm){doc.P[d.nm].name=t.value}
-    else if(d.p){const st=doc.P[d.p];st.p=num(t.value);st.pre=false;t.classList.toggle('miss',st.p==='');const [no,g]=d.p.split('|');const o=itOrder(no);const l=o.lines.find(x=>String(x.gyo)===g);F.querySelector(`[data-a="${CSS.escape(d.p)}"]`).textContent=st.p===''?'—':ivYen(Math.floor(ivQty(l,st.u)*Number(st.p)))}
-    else if(d.f){const v=num(t.value);if(v==='')delete doc.FEE[d.f];else doc.FEE[d.f]=Number(v);t.classList.toggle('miss',v==='');F.querySelector(`[data-fa="${CSS.escape(d.f)}"]`).textContent=v?ivYen(Number(v)):'—'}
-    else if(d.d){const v=Number(num(t.value))||0;doc.DISC[d.d]=Object.assign(doc.DISC[d.d]||{r:8},{a:v});F.querySelector(`[data-da="${CSS.escape(d.d)}"]`).textContent=v?ivYen(-v):'—'}
+    else if(d.p){const st=doc.P[d.p];st.p=num(t.value);st.pre=false;st.std=false;t.classList.toggle('miss',st.p==='');const [no,g]=d.p.split('|');const o=itOrder(no);const l=o.lines.find(x=>String(x.gyo)===g);F.querySelector(`[data-a="${CSS.escape(d.p)}"]`).textContent=st.p===''?'—':ivYen(Math.floor(ivQty(l,st.u)*Number(st.p)))}
+    else if(d.f){const v=num(t.value);if(v==='')delete doc.FEE[d.f];else doc.FEE[d.f]=Number(v);t.classList.toggle('miss',v==='');F.querySelector(`[data-fa="${CSS.escape(d.f)}"]`).textContent=Number(v)?ivYen(Math.floor(Number(v)*ivQn(doc.FEEQ[d.f]))):'—'}
+    else if(d.fq){doc.FEEQ[d.fq]=ivQn(num(t.value));const fv=doc.FEE[d.fq];F.querySelector(`[data-fa="${CSS.escape(d.fq)}"]`).textContent=Number(fv)?ivYen(Math.floor(Number(fv)*doc.FEEQ[d.fq])):'—'}
+    else if(d.dq){const dc=doc.DISC[d.dq]=Object.assign({a:0,r:8},doc.DISC[d.dq]||{},{q:ivQn(num(t.value))});F.querySelector(`[data-da="${CSS.escape(d.dq)}"]`).textContent=dc.a?ivYen(-Math.floor(dc.a*dc.q)):'—'}
+    else if(d.d){const v=Number(num(t.value))||0;const dc=doc.DISC[d.d]=Object.assign({r:8,q:1},doc.DISC[d.d]||{},{a:v});F.querySelector(`[data-da="${CSS.escape(d.d)}"]`).textContent=v?ivYen(-Math.floor(v*ivQn(dc.q))):'—'}
     else if(d.m!==undefined&&t.tagName==='INPUT'){doc.MEMO[d.m]=t.value}else return;
     doc.dirty=true;refresh()};
   F.addEventListener('compositionend',e=>F.oninput(e));   // 確定したときにも、もう一度とりこむ（ブラウザによって知らせの順番が違うため）
@@ -2984,9 +2995,9 @@ function itRenderEdit(){const doc=IT.doc;const c=custOf(doc.cust);const os=itDoc
     if(t.id==='itDate'){doc.date=t.value;if(!doc.touch.due)doc.due=itEom(doc.date,1)}else if(t.id==='itDue'){doc.due=t.value;doc.touch.due=1}
     else if(d.u){doc.P[d.u].u=t.value}else if(d.r){doc.P[d.r].r=Number(t.value)===10?10:8}
     else if(d.fnone){if(t.checked)doc.FEE[d.fnone]=0;else delete doc.FEE[d.fnone]}
-    else if(d.dr){doc.DISC[d.dr]=Object.assign(doc.DISC[d.dr]||{a:0},{r:Number(t.value)===10?10:8})}else return;
+    else if(d.dr){doc.DISC[d.dr]=Object.assign(doc.DISC[d.dr]||{a:0},{r:Number(t.value)===10?10:8})}else if(d.fq||d.dq){t.value=String(ivQn(han(t.value).replace(/[^\d]/g,'')));return}else return;
     doc.dirty=true;itRenderEdit()};
-  F.onclick=e=>{const m=e.target.closest('#itMode [data-m]');if(m){if(doc.mode!==m.dataset.m){doc.mode=m.dataset.m;doc.dirty=true;itRenderEdit()}return}
+  F.onclick=e=>{const m=e.target.closest('#itMode [data-m]');if(m){if(doc.mode!==m.dataset.m){doc.mode=m.dataset.m;Object.keys(doc.P).forEach(k=>{const z=doc.P[k];if(z&&z.std&&z.sp!==undefined)z.p=stdIn(z.sp,z.r,doc.mode)});doc.dirty=true;itRenderEdit()}return}
     const bk=e.target.closest('#itBank [data-bk]');if(bk){if(doc.bank!==bk.dataset.bk){doc.bank=bk.dataset.bk;doc.dirty=true;itRenderEdit();itPaperShow('振込先')}return}
     const rm=e.target.closest('[data-rm]');if(rm&&!rm.disabled){doc.nos=doc.nos.filter(n=>n!==rm.dataset.rm);if(!doc.touch.subject)doc.subject=itSubject(itDocOrders(doc));doc.dirty=true;itRenderEdit()}};
   const pack=()=>itSerial(doc);const chk=()=>{if(!doc.subject.trim())return '件名を入れてください';if(!doc.date)return '請求日を入れてください';if(!doc.due)return 'お支払期限を入れてください';if(doc.due<doc.date)return 'お支払期限が請求日より前になっています';if(banks().length&&!bankOf(doc.bank))return '振込先を選んでください';return ''};
@@ -3062,26 +3073,28 @@ async function nhTabPdf(num,ver){const w=window.open('','_blank');if(w){try{w.do
 const nhIsRe=r=>r['再発行']===true||String(r['再発行']).toUpperCase()==='TRUE';
 const nhShown=(num,r)=>num+(nhIsRe(r)?'-'+r['版']:'');
 /* ── 納品書の金額 ── サーバーの nhOrder_／nhOpts_ と同じ並び・同じ数量にする */
-function nhLines(kind,no){if(kind==='paste'){const o=MGO.find(x=>x.no===no);const out=[];((o&&o.lines)||[]).forEach(l=>{if(l.box)out.push({name:l.item+'　'+l.spec+'×'+MG_PER+'pc',pack:'箱（冷凍）',key:l.item+'|箱',opts:[{u:'箱',q:l.box}],rate:8});if(l.bara)out.push({name:l.item+'　'+l.spec+'　ばら',pack:'ばら（冷凍）',key:l.item+'|ばら',opts:[{u:'pc',q:l.bara}],rate:8})});return out}
+function nhLines(kind,no){if(kind==='paste'){const o=MGO.find(x=>x.no===no);const out=[];((o&&o.lines)||[]).forEach(l=>{if(l.box)out.push({name:l.item+'　'+l.spec+'×'+MG_PER+'袋',pack:'箱（冷凍）',key:l.item+'|箱',opts:[{u:'箱',q:l.box}],rate:8});if(l.bara)out.push({name:l.item+'　'+l.spec+'　ばら',pack:'ばら（冷凍）',key:l.item+'|ばら',opts:[{u:'袋',q:l.bara}],rate:8})});return out}
   const o=ORDERS.find(x=>x.no===no);return ((o&&o.lines)||[]).map(l=>{const b=Number(l.boxes)||0,q=Number(l.qty)||0,u=String(l.unit||'kg');const opts=[];if(b)opts.push({u:'箱',q:b});if(q&&(u!=='箱'||!b))opts.push({u,q});
-    return {name:[l.item,l.size].filter(Boolean).join(' '),pack:l.pack||'',key:[l.item,l.size,l.pack].map(v=>String(v??'')).join('|'),opts:opts.length?opts:[{u,q}],rate:['焼酎','苗'].includes(l.item)?10:8}})}
+    return {item:l.item,size:l.size,name:[l.item,l.size].filter(Boolean).join(' '),pack:l.pack||'',key:[l.item,l.size,l.pack].map(v=>String(v??'')).join('|'),opts:opts.length?opts:[{u,q}],rate:['焼酎','苗'].includes(l.item)?10:8}})}
 const nhPrNum=v=>{let t=han(v).replace(/[,，\s¥￥円]/g,'').replace(/[^\d.]/g,'');const k=t.indexOf('.');if(k>=0)t=t.slice(0,k+1)+t.slice(k+1).replace(/\./g,'');return t};
 const nhSaved=r=>{try{const j=r&&r['金額']?JSON.parse(r['金額']):null;return j&&Array.isArray(j.L)?j:null}catch(e){return null}};
 const nhTotalOf=r=>{const j=nhSaved(r);return j?Number(j.total)||0:null};
 const nhCustOfRow=r=>{const no=String(r.NO||'');const o=String(r['種類'])==='ペースト'?MGO.find(x=>x.no===no):ORDERS.find(x=>x.no===no);return o?o.cust:''};
 /* 最初の値：①この納品書の前の版 ②同じ会社・同じ品目で、前に入れた単価（いちばん新しいもの） ③空 */
-function nhPrInit(NL,cust,c,last,num){const mk=(on,mode)=>({on,mode,hint:'',L:NL.map(l=>({u:l.opts[0].u,p:'',r:l.rate}))});
+function nhPrInit(NL,cust,c,last,num){const mk=(on,mode)=>({on,mode,hint:'',fee:{p:'',q:'1'},L:NL.map(l=>({u:l.opts[0].u,p:'',r:l.rate}))});
   const sv=nhSaved(last);
-  if(last){const P=mk(!!sv,sv?sv.mode:(c.taxMode==='内税'?'内税':'外税'));if(sv&&sv.L.length===NL.length){sv.L.forEach((z,i)=>{if(NL[i].opts.some(o=>o.u===z.u)){P.L[i]={u:z.u,p:String(z.p),r:Number(z.r)===10?10:8}}});P.hint='いまの納品書に入れた単価を入れてあります。'}return P}
+  if(last){const P=mk(!!sv,sv?sv.mode:(c.taxMode==='内税'?'内税':'外税'));if(sv&&sv.L.length===NL.length){sv.L.forEach((z,i)=>{if(z.u==='pc'&&NL[i].opts.some(o=>o.u==='袋'))z=Object.assign({},z,{u:'袋'});if(NL[i].opts.some(o=>o.u===z.u)){P.L[i]={u:z.u,p:String(z.p),r:Number(z.r)===10?10:8}}});P.hint='いまの納品書に入れた単価を入れてあります。'}if(sv&&sv.fee&&Number(sv.fee.p)>0)P.fee={p:String(sv.fee.p),q:String(ivQn(sv.fee.q))};return P}
   const P=mk(!!c.nhPrice,c.taxMode==='内税'?'内税':'外税');
-  const prev={};let from=null;((RAW&&RAW.nouhin)||[]).filter(r=>String(r['納品書番号'])!==num&&nhSaved(r)&&nhCustOfRow(r)===cust).sort((a,b)=>String(a['発行日時'])<String(b['発行日時'])?-1:1).forEach(r=>{nhSaved(r).L.forEach(z=>{prev[z.k+'|'+z.u]={z,r}})});
-  let n=0;NL.forEach((l,i)=>{for(const o of l.opts){const h=prev[l.key+'|'+o.u];if(h){P.L[i]={u:o.u,p:String(h.z.p),r:Number(h.z.r)===10?10:8};n++;if(!from||String(h.r['発行日時'])>String(from['発行日時']))from=h.r;break}}});
-  if(n)P.hint=`前回の単価を入れてあります（${n}／${NL.length}行・${String(from['納品書番号'])} ${String(from['発行日時']).slice(5,10).replace('-','/')}）。違うときだけ直してください。`;
+  const prev={};let from=null;((RAW&&RAW.nouhin)||[]).filter(r=>String(r['納品書番号'])!==num&&nhSaved(r)&&nhCustOfRow(r)===cust).sort((a,b)=>String(a['発行日時'])<String(b['発行日時'])?-1:1).forEach(r=>{nhSaved(r).L.forEach(z=>{prev[z.k+'|'+(z.u==='pc'?'袋':z.u)]={z,r}})});
+  let ns=0;NL.forEach((l,i)=>{const sd=l.item?stdPrice(l.item,l.size,l.opts.map(o=>o.u)):null;if(sd){P.L[i]={u:sd.u,p:stdIn(sd.p,l.rate,P.mode),r:l.rate,std:true,sp:sd.p};ns++}});
+  let n=0;NL.forEach((l,i)=>{if(P.L[i].std)return;for(const o of l.opts){const h=prev[l.key+'|'+o.u];if(h){P.L[i]={u:o.u,p:String(h.z.p),r:Number(h.z.r)===10?10:8};n++;if(!from||String(h.r['発行日時'])>String(from['発行日時']))from=h.r;break}}});
+  if(ns||n)P.hint=[ns?`標準単価（税抜）を入れてあります（${ns}行）。`:'',n?`前回の単価を入れてあります（${n}行・${String(from['納品書番号'])} ${String(from['発行日時']).slice(5,10).replace('-','/')}）。`:'',ns+n<NL.length?`残り ${NL.length-ns-n}行は空です。`:'違うときだけ直してください。',ns&&P.mode==='内税'?'　※この会社は内税の設定なので、標準単価（税抜）を税込に直した値を入れています。':''].join('');
   else if(P.on)P.hint='この会社で前に入れた単価がないので、空から入れてください。';
   return P}
 function nhPrCalc(NL,P){let miss=0;const amts=NL.map((l,i)=>{const z=P.L[i];const o=l.opts.find(y=>y.u===z.u)||l.opts[0];const s=String(z.p).trim();const p=Number(s);if(!s||!isFinite(p)||p<0){miss++;return null}return Math.floor(o.q*p)});
-  return {miss,amts,calc:inv2Calc(amts.map((a,i)=>({rate:P.L[i].r,amt:a||0})),P.mode)}}
-const nhPrPay=P=>P&&P.on?{on:true,mode:P.mode,L:P.L.map(z=>({u:z.u,p:z.p,r:z.r}))}:null;
+  const fp=String((P.fee||{}).p||'').trim();const fee=fp&&isFinite(Number(fp))&&Number(fp)>0?Math.floor(Number(fp)*ivQn(P.fee.q)):0;
+  return {miss,amts,fee,calc:inv2Calc(amts.map((a,i)=>({rate:P.L[i].r,amt:a||0})).concat(fee?[{rate:10,amt:fee}]:[]),P.mode)}}
+const nhPrPay=P=>P&&P.on?{on:true,mode:P.mode,L:P.L.map(z=>({u:z.u,p:z.p,r:z.r})),fee:P.fee&&String(P.fee.p).trim()!==''?{p:P.fee.p,q:ivQn(P.fee.q)}:null}:null;
 const nhAt=v=>String(v||'').replace('T',' ').slice(5,16);
 function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNum(kind,no);const rs=nhRows(num);const last=rs[rs.length-1];const c=custOf(x.cust)||{};
   const S=nhOpen.S&&nhOpen.S.num===num?nhOpen.S:(nhOpen.S={num,saveMail:!c.mail,to:last&&String(last['宛名']||'').trim()?String(last['宛名']):x.name+'　'+honorOf(c),memo:last?String(last['備考']||''):'',mail:c.mail||'',cc:c.mailCc||'',mailName:c.mailName||x.name+'　'+honorOf(c),tpl:null,subject:'',body:'',touched:false,bcc:true,pv:last?'pdf':'draft',mailOpen:false});
@@ -3149,25 +3162,29 @@ function nhOpen(kind,no,msg){const x=nhInfo(kind,no);if(!x)return;const num=nhNu
   const prTot=()=>{const P=S.pr;const k=nhPrCalc(NL,P);NL.forEach((l,i)=>{const e=prW.querySelector(`[data-pra="${i}"]`);if(e)e.textContent=k.amts[i]===null?'—':fmt(k.amts[i])});
     const t=$('nhPrTot');if(!t)return;const c2=k.calc;const both=c2.has8&&c2.has10;const row=(a,b,big)=>`<tr class="${big?'big':''}"><td>${a}</td><td>${fmt(b)} 円</td></tr>`;
     t.innerHTML=c2.mode==='内税'?row('合計（税込）',c2.total,true)+(c2.has8?row(`うち消費税（8%）`,c2.t8):'')+(c2.has10?row('うち消費税（10%）',c2.t10):''):row('小計（税抜）',c2.net)+(c2.has8?row('消費税（8%）',c2.t8):'')+(c2.has10?row('消費税（10%）',c2.t10):'')+row('税込合計',c2.total,true);
+    {const e=prW.querySelector('[data-prfa]');if(e)e.textContent=k.fee?fmt(k.fee):'—'}
     $('nhPrErr').textContent=k.miss?`単価が入っていない行が ${k.miss}つあります（入れるまで作れません）`:''};
   const prDraw=()=>{const P=S.pr;
     prW.innerHTML=`<label class="nhpron"><input type="checkbox" id="nhPrOn" ${P.on?'checked':''}> 金額を入れる <span class="dim">（この会社の設定：${c.nhPrice?'入れる':'入れない'}）</span></label>`+(P.on?`<div class="nhprb">
       ${P.hint?`<div class="nhprh">${esc(P.hint)}</div>`:''}
       <table class="nhprt"><tr><th>数量</th><th>単価（円）</th><th>税</th><th style="text-align:right">金額（円）</th></tr>${NL.map((l,i)=>{const z=P.L[i];return `<tr class="n"><td colspan="4"><b>${esc(l.name)}</b>${l.pack?` <span class="dim">${esc(l.pack)}</span>`:''}</td></tr><tr>
         <td class="q">${l.opts.length>1?`<select data-pru="${i}">${l.opts.map(o=>`<option value="${esc(o.u)}" ${o.u===z.u?'selected':''}>${fmt(o.q)} ${esc(o.u)}</option>`).join('')}</select>`:`${fmt(l.opts[0].q)} ${esc(l.opts[0].u)}`}</td>
-        <td><input data-prp="${i}" value="${esc(z.p)}" inputmode="decimal" autocomplete="off" placeholder="単価"></td>
+        <td><input data-prp="${i}" value="${esc(z.p)}" inputmode="decimal" autocomplete="off" placeholder="単価">${z.std?'<div class="dim" data-prs="'+i+'">'+(P.mode==='内税'?'標準単価（税抜'+z.sp+'円）':'標準単価')+'</div>':''}</td>
         <td><select data-prr="${i}"><option value="8" ${z.r===10?'':'selected'}>8%</option><option value="10" ${z.r===10?'selected':''}>10%</option></select></td>
-        <td class="a" data-pra="${i}"></td></tr>`}).join('')}</table>
+        <td class="a" data-pra="${i}"></td></tr>`}).join('')}
+        <tr class="n"><td colspan="4"><b>送料</b> <span class="dim">空なら載せない</span></td></tr><tr><td class="q"><input data-prfq value="${esc(P.fee.q)}" inputmode="numeric" autocomplete="off" style="width:46px"> 式</td><td><input data-prfp value="${esc(P.fee.p)}" inputmode="decimal" autocomplete="off" placeholder="なし"></td><td>10%</td><td class="a" data-prfa></td></tr></table>
       <div class="nhprs"><label>税の計算 <select id="nhPrMode"><option ${P.mode==='内税'?'':'selected'}>外税</option><option ${P.mode==='内税'?'selected':''}>内税</option></select></label><table class="nhprtot" id="nhPrTot"></table></div>
       <div class="dim" style="font-size:11.5px">単価は「数量」の単位あたり（箱なら1箱の値段）。1円未満は切り捨て。税の計算は請求書と同じです。</div>
       <p id="nhPrErr" style="color:var(--bad);font-size:12.5px;margin-top:4px"></p></div>`:`<div class="dim" style="font-size:11.5px;margin-top:2px">入れないときは、今までどおり数量だけの納品書になります。</div>`);
     $('nhPrOn').onchange=e=>{P.on=e.target.checked;prDraw();toDraft()};
     if(!P.on)return;
-    prW.querySelectorAll('[data-prp]').forEach(el=>{const i=Number(el.dataset.prp);imeIn(el,()=>{P.L[i].p=nhPrNum(el.value);prTot()});
+    prW.querySelectorAll('[data-prp]').forEach(el=>{const i=Number(el.dataset.prp);imeIn(el,()=>{P.L[i].p=nhPrNum(el.value);if(P.L[i].std){P.L[i].std=false;const m=prW.querySelector(`[data-prs="${i}"]`);if(m)m.textContent='標準単価から変更'}prTot()});
       el.onchange=()=>{const v=nhPrNum(el.value);P.L[i].p=v;if(el.value!==v)el.value=v;prTot();toDraft()}});
+    {const fp=prW.querySelector('[data-prfp]'),fq=prW.querySelector('[data-prfq]');imeIn(fp,()=>{P.fee.p=nhPrNum(fp.value);prTot()});fp.onchange=()=>{const v=nhPrNum(fp.value);P.fee.p=v;if(fp.value!==v)fp.value=v;prTot();toDraft()};
+      imeIn(fq,()=>{P.fee.q=String(ivQn(nhPrNum(fq.value)));prTot()});fq.onchange=()=>{P.fee.q=String(ivQn(nhPrNum(fq.value)));fq.value=P.fee.q;prTot();toDraft()}}
     prW.querySelectorAll('[data-pru]').forEach(el=>{el.onchange=()=>{P.L[Number(el.dataset.pru)].u=el.value;prTot();toDraft()}});
-    prW.querySelectorAll('[data-prr]').forEach(el=>{el.onchange=()=>{P.L[Number(el.dataset.prr)].r=Number(el.value)===10?10:8;prTot();toDraft()}});
-    $('nhPrMode').onchange=e=>{P.mode=e.target.value==='内税'?'内税':'外税';prTot();toDraft()};
+    prW.querySelectorAll('[data-prr]').forEach(el=>{el.onchange=()=>{const z=P.L[Number(el.dataset.prr)];z.r=Number(el.value)===10?10:8;if(z.std){z.p=stdIn(z.sp,z.r,P.mode);prDraw()}else prTot();toDraft()}});
+    $('nhPrMode').onchange=e=>{P.mode=e.target.value==='内税'?'内税':'外税';P.L.forEach(z=>{if(z.std)z.p=stdIn(z.sp,z.r,P.mode)});prDraw();toDraft()};
     prTot()};
   prDraw();
   if($('nhDl'))$('nhDl').onclick=()=>nhSavePdf(num,lv);
@@ -3214,7 +3231,7 @@ function nhCand(){if(!ivAllowed())return [];const out=[];const okFrom=(c,d)=>!c.
   ORDERS.forEach(o=>{if(o.status!=='納品済')return;const c=custOf(o.cust);if(!c||!c.nhSend)return;const d=o.act.deliverAt||o.deliver;if(!okFrom(c,d))return;const s=nhState('imo',o.no);if(s.k==='sent')return;
     out.push({kind:'imo',no:o.no,d:o.deliver,c,name:c.name,what:o.lines.map(l=>`${l.item} ${l.size} ${l.boxes?l.boxes+'箱':fmt(l.qty)+l.unit}`).join('／'),s,icon:oIcon(o),skip:o.nhSkip})});
   (typeof MGO!=='undefined'?MGO:[]).forEach(o=>{if(o.status!=='納品済')return;const c=custOf(o.cust);if(!c||!c.nhSend)return;if(!okFrom(c,o.dlvAt||o.deliver))return;const s=nhState('paste',o.no);if(s.k==='sent')return;
-    out.push({kind:'paste',no:o.no,d:o.deliver,c,name:o.custName||c.name,what:o.lines.map(l=>`${l.item} ${l.box?l.box+'箱':''}${l.bara?'＋ばら'+l.bara+'pc':''}`).join('／'),s,icon:'',skip:o.nhSkip})});
+    out.push({kind:'paste',no:o.no,d:o.deliver,c,name:o.custName||c.name,what:o.lines.map(l=>`${l.item} ${l.box?l.box+'箱':''}${l.bara?'＋ばら'+l.bara+'袋':''}`).join('／'),s,icon:'',skip:o.nhSkip})});
   return out.sort((x,y)=>x.d-y.d||x.name.localeCompare(y.name,'ja'))}
 function nhTodo(){return nhCand().filter(r=>!r.skip)}
 /* この注文だけ送らない（紙で同梱した・サンプルだった等）。注文に「いつ・だれが」を残す。あとで戻せる */
@@ -3226,7 +3243,7 @@ function renderNh(){const v=$('v-nh');if(!ivAllowed()){v.innerHTML='<div class="
   const [a,b]=nhRange();const inR=d=>d&&d0(d)>=d0(a)&&d0(d)<=d0(b);
   let rows=[];
   if(NHV.kind!=='paste')ORDERS.filter(o=>o.status!=='キャンセル'&&inR(o.deliver)).forEach(o=>{const c=custOf(o.cust)||{};rows.push({kind:'imo',no:o.no,d:o.deliver,name:c.name||o.cust,need:!!c.nhSend,mail:c.mail||'',what:o.lines.map(l=>`${l.item} ${l.size} ${l.boxes?l.boxes+'箱':fmt(l.qty)+l.unit}`).join('／'),st:o.status})});
-  if(NHV.kind!=='imo')MGO.filter(o=>o.status!=='キャンセル'&&inR(o.deliver)).forEach(o=>{const c=custOf(o.cust)||{};rows.push({kind:'paste',no:o.no,d:o.deliver,name:o.custName,need:!!c.nhSend,mail:c.mail||'',what:o.lines.map(l=>`${l.item} ${l.box?l.box+'箱':''}${l.bara?'＋ばら'+l.bara+'pc':''}`).join('／'),st:mgStLabel(o.status)})});
+  if(NHV.kind!=='imo')MGO.filter(o=>o.status!=='キャンセル'&&inR(o.deliver)).forEach(o=>{const c=custOf(o.cust)||{};rows.push({kind:'paste',no:o.no,d:o.deliver,name:o.custName,need:!!c.nhSend,mail:c.mail||'',what:o.lines.map(l=>`${l.item} ${l.box?l.box+'箱':''}${l.bara?'＋ばら'+l.bara+'袋':''}`).join('／'),st:mgStLabel(o.status)})});
   rows.forEach(r=>r.s=nhState(r.kind,r.no));
   const all=rows.slice();if(NHV.q){const n=custNorm(NHV.q);rows=rows.filter(r=>custNorm(r.name).includes(n)||r.no.includes(NHV.q))}if(NHV.unsent)rows=rows.filter(r=>r.s.k!=='sent');
   rows.sort((x,y)=>x.d-y.d||x.name.localeCompare(y.name,'ja'));
