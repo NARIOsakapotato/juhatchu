@@ -378,7 +378,7 @@ tr.sum td{background:var(--bg);font-weight:700;border-top:2px solid var(--line2)
 .bcap .km{height:10px;background:#f3efe8;border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}.bcap .km i{position:absolute;left:0;top:0;bottom:0;background:#e0b43c}.bcap .km u{position:absolute;top:0;bottom:0;background:var(--accent);opacity:.75}
 .bcap.over .km i,.bcap.over .km u{background:var(--bad)}.bcap.over b{color:var(--bad)}
 .bwarn{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;margin:4px 0}.bokk{background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700}
-.bscroll{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}.btbl{width:100%;border-collapse:collapse;font-size:12.5px}.btbl th,.btbl td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}.btbl th{font-size:11px;color:var(--mute)}
+.bsall{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px;font-size:12px}.btbl td.brd{white-space:nowrap}.btbl td.brd input{width:138px;padding:4px 6px;font-size:14px}.btbl td.brd .wd{margin-left:4px;font-size:12px;color:var(--dim,#6b6257)}.btbl td.brd.bad input{border-color:var(--bad);color:var(--bad);font-weight:700}.btbl tr.man td{background:#f6f0f5}.btbl .lnk{background:none;border:0;color:var(--acc,#6a3560);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}.bscroll{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}.btbl{width:100%;border-collapse:collapse;font-size:12.5px}.btbl th,.btbl td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}.btbl th{font-size:11px;color:var(--mute)}
 @media (max-width:520px){.bcap{grid-template-columns:70px 1fr}.bcap>span:last-child{grid-column:1/-1}}
 .tcs{display:flex;flex-wrap:wrap;gap:6px}
 .tc{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid #ecd6a8;border-radius:9px;padding:4px 5px 4px 10px;font-size:12.5px}
@@ -1334,30 +1334,46 @@ function openBulkSched(){
   const os=ORDERS.filter(o=>traySel.has(o.no)&&o.status==='受注').sort((a,b)=>a.deliver-b.deliver);if(!os.length)return;
   modal(`<h2>まとめて日程を決める</h2><div class="meta"><span>${os.length}件</span><span>${esc([...new Set(os.map(o=>custOf(o.cust).name))].join('・'))}</span></div>
    <div class="frm"><label>② 発送</label><div class="seg" id="bsShift">${[['0','提案どおり（納品 − 配送日数）'],['1','さらに1日早める'],['2','2日早める']].map(([v,l])=>`<button data-v="${v}" class="${String(trayRule.shift)===v?'on':''}">${l}</button>`).join('')}</div>
-   <label>① 用意</label><div>発送の前日</div>
+   <label>① 用意</label><div>発送の前日　<span class="dim">（下の表で、1件ずつ日付を変えられます）</span></div>
    <label>休みの日</label><div><label style="display:inline-flex;gap:6px;align-items:center;font-weight:400;cursor:pointer"><input type="checkbox" id="bsAvoid" ${trayRule.avoid?'checked':''}> 日曜・祝日に当たったら前の日へ前倒し</label></div></div>
    <div id="bsBody"></div>
    <button class="btn acc blk" id="bsOk">この日程で確定 → ${os.length}件を準備中にする</button><div class="acts"><button class="btn" id="bsNo">やめる</button></div>`);
-  let pl=[];
-  const draw=()=>{pl=os.map(o=>({o,...schedPlan(o,trayRule)}));
+  let pl=[];const ov={};   // ov＝①用意を手で変えた注文（No.→日付）。②発送の決め方を変えても残る
+  const draw=soft=>{pl=os.map(o=>{const p=schedPlan(o,trayRule);const r=ov[o.no];const man=!!r&&ymd(r)!==ymd(p.ready);return {o,...p,auto:p.ready,ready:man?r:p.ready,man,late:man&&d0(r)>d0(p.ship)}});
     const add={};pl.forEach(p=>{const k=ymd(p.ready);add[k]=(add[k]||0)+p.o.kg});
     const days=Object.keys(add).sort();let over=0;
     const caps=days.map(k=>{const d=new Date(k+'T00:00:00');const b=readyKgOn(d),a=add[k],t=b+a;if(t>CAP)over++;
       return `<div class="bcap ${t>CAP?'over':''}"><span>${mdw(d)}</span><div class="km"><i style="width:${Math.min(100,b/CAP*100)}%"></i><u style="left:${Math.min(100,b/CAP*100)}%;width:${Math.max(0,Math.min(100,t/CAP*100)-Math.min(100,b/CAP*100))}%"></u></div><span><b>${fmt(t)}</b> / ${CAP}kg ${t>CAP?'<span class="tag t-late">超える</span>':''} <span class="dim">今回 +${fmt(a)}</span></span></div>`}).join('');
-    const past=pl.filter(p=>d0(p.ready)<d0(TODAY)).length;
-    $('bsBody').innerHTML=`<div style="font-weight:900;margin:6px 0">日ごとの用意量</div>
+    const past=pl.filter(p=>d0(p.ready)<d0(TODAY)).length;const late=pl.filter(p=>p.late).length;const nman=pl.filter(p=>p.man).length;
+    const top=`<div style="font-weight:900;margin:6px 0">日ごとの用意量</div>
      ${over?`<div class="bwarn">上限 ${CAP}kg を超える日が ${over}日 あります。「さらに1日早める」に変えるか、その日の分のチェックを外して個別に決めてください（このまま確定もできます）</div>`:`<div class="bokk">上限を超える日はありません</div>`}
      ${past?`<div class="bwarn">用意日が今日より前になる注文が ${past}件 あります（赤字）</div>`:''}
-     <div class="bcaps">${caps}</div><div class="dim">黄＝すでに決まっている用意　紫＝今回ふえる分</div>
-     <div style="font-weight:900;margin:12px 0 6px">1件ずつの日程</div>
+     ${late?`<div class="bwarn">用意日が発送日より後になっている注文が ${late}件 あります。直すまで確定できません</div>`:''}
+     <div class="bcaps">${caps}</div><div class="dim">黄＝すでに決まっている用意　紫＝今回ふえる分</div>`;
+    const tagOf=p=>p.man?`<span class="tag t-受注">手で変更（提案 ${md(p.auto)}）</span> <button class="lnk" data-rback="${esc(p.o.no)}">戻す</button>`+(p.late?' <span class="tag t-late">発送より後</span>':'')+(!p.late&&isOffDay(p.ready)?' <span class="tag t-late">休みの日</span>':''):(p.moved?'<span class="tag t-受注">休日のため前倒し</span>':'');
+    const allBtn=`<span class="dim">① 用意をまとめて動かす</span><button class="btn sm" data-ball="-1">全部 1日早める</button><button class="btn sm" data-ball="1">全部 1日遅らせる</button>${nman?`<button class="btn sm" data-ball="0">提案に戻す（${nman}件）</button>`:''}`;
+    /* soft＝日付欄を打っている途中。欄は作り直さず、まわり（注意・用意量・印・曜日）だけ書き換える */
+    if(soft&&$('bsTop')){$('bsTop').innerHTML=top;$('bsAll').innerHTML=allBtn;pl.forEach(p=>{const inp=$('bsBody').querySelector(`[data-rd="${CSS.escape(p.o.no)}"]`);if(!inp)return;const td=inp.closest('td'),tr=inp.closest('tr');td.classList.toggle('bad',p.late||d0(p.ready)<d0(TODAY));tr.classList.toggle('man',p.man);td.querySelector('.wd').textContent='日月火水木金土'[p.ready.getDay()];tr.lastElementChild.innerHTML=tagOf(p);if(document.activeElement!==inp)inp.value=ymd(p.ready)});return}
+    $('bsBody').innerHTML=`<div id="bsTop">${top}</div>
+     <div style="font-weight:900;margin:12px 0 6px">1件ずつの日程　<span class="dim" style="font-weight:400;font-size:12px">① 用意の日付は変えられます</span></div>
+     <div class="bsall" id="bsAll">${allBtn}</div>
      <div class="bscroll"><table class="btbl"><tr><th>No.</th><th>顧客</th><th>数量</th><th>③ 納品</th><th>② 発送</th><th>① 用意</th><th></th></tr>
-     ${pl.map(p=>`<tr><td>${p.o.no}</td><td>${esc(custOf(p.o.cust).name)}</td><td>${qtyMain(p.o)}</td><td>${mdw(p.o.deliver)}</td><td>${mdw(p.ship)}</td><td ${d0(p.ready)<d0(TODAY)?'style="color:var(--bad);font-weight:700"':''}>${mdw(p.ready)}</td><td>${p.moved?'<span class="tag t-受注">休日のため前倒し</span>':''}</td></tr>`).join('')}</table></div>`};
+     ${pl.map(p=>`<tr class="${p.man?'man':''}"><td>${p.o.no}</td><td>${esc(custOf(p.o.cust).name)}</td><td>${qtyMain(p.o)}</td><td>${mdw(p.o.deliver)}</td><td>${mdw(p.ship)}</td><td class="brd ${p.late||d0(p.ready)<d0(TODAY)?'bad':''}"><input type="date" data-rd="${esc(p.o.no)}" value="${ymd(p.ready)}" max="${ymd(p.ship)}"><span class="wd">${'日月火水木金土'[p.ready.getDay()]}</span></td><td>${tagOf(p)}</td></tr>`).join('')}</table></div>`};
   $('bsShift').onclick=e=>{const b=e.target.closest('button');if(!b)return;trayRule.shift=+b.dataset.v;[...$('bsShift').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
   $('bsAvoid').onchange=e=>{trayRule.avoid=e.target.checked;draw()};
+  /* ①用意の日付：選んだら その注文だけ変える。空にしたら提案に戻す。表は作り直すが、スクロールの位置は保つ */
+  const redraw=()=>{const sc=$('bsBody').querySelector('.bscroll');const y=sc?sc.scrollTop:0;draw();const s2=$('bsBody').querySelector('.bscroll');if(s2)s2.scrollTop=y};
+  /* キーボードで打つと、月・日・年を打つたびに change が来る。そこで欄を作り直すと続きが打てなくなるので、打っている間は soft（まわりだけ書き換え） */
+  const setRd=t=>{const v=t.value;if(/^20\d{2}-\d{2}-\d{2}$/.test(v))ov[t.dataset.rd]=new Date(v+'T00:00:00');else if(v==='')delete ov[t.dataset.rd];else return;draw(true)};
+  $('bsBody').onchange=e=>{const t=e.target;if(t.dataset&&t.dataset.rd)setRd(t)};$('bsBody').oninput=e=>{const t=e.target;if(t.dataset&&t.dataset.rd)setRd(t)};
+  $('bsBody').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.rd){const p=pl.find(x=>x.o.no===t.dataset.rd);if(p&&t.value!==ymd(p.ready))t.value=ymd(p.ready)}});
+  $('bsBody').onclick=e=>{const b=e.target.closest('[data-rback]');if(b){delete ov[b.dataset.rback];redraw();return}
+    const a=e.target.closest('[data-ball]');if(a){const n=+a.dataset.ball;if(!n)Object.keys(ov).forEach(k=>delete ov[k]);else pl.forEach(p=>{ov[p.o.no]=addD(p.ready,n)});redraw()}};
   $('bsNo').onclick=closeModal;draw();
   $('bsOk').onclick=async()=>{
+    if(pl.some(p=>p.late)){const w=$('bsBody').querySelector('.bwarn');if(w)w.scrollIntoView({block:'center'});toast('用意日が発送日より後の注文があります。直してから確定してください');return}
     const at=new Date();const rl=trayRule.shift?`発送を${trayRule.shift}日早める`:'提案どおり';
-    const items=pl.map(p=>{const m=`② 発送 ${md(p.ship)}　① 用意 ${md(p.ready)}　まとめて決定（${rl}${p.moved?'・休日前倒し':''}）`;
+    const items=pl.map(p=>{const m=`② 発送 ${md(p.ship)}　① 用意 ${md(p.ready)}　まとめて決定（${rl}${p.moved?'・休日前倒し':''}${p.man?'・用意日を手で変更（提案 '+md(p.auto)+'）':''}）`;
       return {p,m,it:{no:p.o.no,fields:{'発送手配日':ymd(p.ship),'用意期限':ymd(p.ready),'状態':'準備中','日程決定者':ME,'日程決定日時':dts(at)},event:{'種別':'日程決定','日時':dts(at),'担当':ME,'内容':m}}}});
     items.forEach(({p,m})=>{const o=p.o;o.shipFix=p.ship;o.readyFix=p.ready;o.status='準備中';o.schedBy=ME;o.events.push({t:'日程決定',at,by:ME,m})});
     traySel.clear();closeModal();render();
